@@ -18,6 +18,14 @@ DOCS="https://cloudinary.com/documentation"
 # shellcheck source=lib.sh
 . "$HERE/lib.sh"
 
+# Checks a vendor page for an exact string (curl into a variable, not a pipe, so
+# pipefail can't turn an early grep exit into a false failure).
+page_has() {
+  local label=$1 url=$2 needle=$3 body
+  body=$(curl -s -L --max-time 60 "$url")
+  if grep -qF -- "$needle" <<<"$body"; then _ok "$label"; else _no "$label" "missing '$needle': $url"; fi
+}
+
 # doc_has <label> <page> <substring>   : assert a docs page (.md) contains text.
 # Reads the whole page before matching: piping curl into `grep -q` fails under
 # pipefail on large pages, because grep exits early and curl gets SIGPIPE.
@@ -52,6 +60,16 @@ doc_has "cloud name can change only under 1000 assets" \
   migration "less than 1000 assets"
 doc_has "private storage can be an upload source" \
   upload_parameters "Upload from a private storage URL"
+doc_has "an allowlisted bucket is passed as an s3:// URL" \
+  upload_parameters "s3://my-bucket/"
+doc_has "uploads without a mandatory field value fail" \
+  dam_admin_structured_metadata "their upload calls will fail"
+doc_has "display names can't include forward slashes" \
+  image_upload_api_reference_upload "can't include forward slashes (/)"
+doc_has "upload response says overwritten or existing" \
+  image_upload_api_reference_upload "whether the asset was \`overwritten\` or \`existing\`"
+doc_has "Admin API usage reports media limits" \
+  admin_api_usage '"media_limits"'
 
 section "Images (SKILL.md, Get the originals)"
 doc_has "camera RAW support is ARW, CR2, and CR3" \
@@ -62,7 +80,9 @@ file_has "YouTube recorded as having no API path" \
   "$SKILL/references/source-platforms.md" "No API path"
 file_has "Brightcove /sources trap is called out" \
   "$SKILL/references/source-platforms.md" "returns \*\*transcoded renditions\*\*"
-file_has "Vimeo original field marked unverified" \
-  "$SKILL/references/source-platforms.md" "does not state which field"
+page_has "Vimeo documents a source-quality file" \
+  "https://developer.vimeo.com/api/reference/response/video-file" "\`source\` - The video's source file."
+file_has "Vimeo source depends on the keep-source setting" \
+  "$SKILL/references/source-platforms.md" "Keep source video files"
 
 summary

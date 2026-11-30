@@ -75,11 +75,11 @@ Ask, or find out, before writing any code:
 | Where do the assets live today, and how do you get at the originals? | Decides the source route. See [Get the originals](#get-the-originals). |
 | How many assets, of which types, and how large? | Decides the method and whether large-file uploads are needed. |
 | Does the source shut down on a deadline? | Lazy migration only moves what gets requested. With a deadline, migrate directly. |
-| Will people keep adding or changing assets in the source during the migration? | Plan a delta migration: a second inventory with only the new and changed assets, migrated after the main run. |
+| Will people keep adding or changing assets in the source during the migration? | Plan a delta migration: a second inventory with only the new and changed assets, migrated after the main run. Find them by comparing source IDs and last-modified dates with the first inventory. A changed file needs a deliberate overwrite: with `overwrite: false`, the old version silently stays. |
 | What metadata exists, and where (a database, an export, sidecar files, embedded IPTC/XMP)? | Decides the metadata mapping. |
 | Which Cloudinary product environment, and is it in dynamic or fixed folder mode? | Folder parameters differ by mode. See the cloudinary-upload skill. |
-| Are some assets already on Cloudinary? | Don't re-upload them. |
-| Must existing URLs keep working? | You'll need redirects or a URL rewrite plan, built from the mapping. |
+| Are some assets already on Cloudinary? | Don't re-upload them. List the target folders with the Search API and match them to inventory rows (by source ID, filename, and size) before the run. |
+| Must existing URLs or player embeds keep working? | You'll need redirects or a URL rewrite plan, built from the mapping. Replacing a video platform's embeds is usually the real work, so record the old embed for each video in the mapping. |
 
 On an existing product environment, respect its folders, naming, presets, and existing assets. Re-runs cost real quota and can overwrite live assets, so be idempotent. Run the pilot on a test product environment if one exists.
 
@@ -113,17 +113,19 @@ Whoever owns the source data usually produces the export, because only they unde
 **Validate the inventory before uploading.** Source exports carry years of inconsistency: values that no longer exist in the taxonomy, misspellings, empty required fields, duplicate IDs, and files that no longer exist. Check every row, and send the problems back to the data owner. Fixing data after migration is far more work. Block the run on:
 
 - **Unreachable sources.** Most failed uploads in real migrations are a source file Cloudinary couldn't fetch, and that is checkable in advance. Request every source URL first (for signed URLs, a `GET` with `Range: bytes=0-0`, since some reject `HEAD`), or check expiring URLs as you fetch them. Drop or fix dead rows (404, 410) before the run, not after it. A 429 or 503 means the host is throttling, not that the file is gone: wait as long as its `Retry-After` header says, then check again.
+- **Empty files and junk objects.** A zero-byte file passes a reachability check. Skip and report zero-byte files, folder markers (keys ending in `/`), and system files such as `.DS_Store` and `Thumbs.db`.
 - **Links that serve the wrong file.** Compare what each link returns with its row: the content type against the file extension, and the filename in the URL against the record. Look at a sample of images. A working link to the wrong file uploads without any error.
 - **Public ID collisions** (see below).
-- **Metadata that doesn't fit the target fields:** a field that doesn't exist or is disabled, a value of the wrong type, a list value that isn't one of the field's options, a missing value for a mandatory field, or a value that breaks the field's validation rules.
-- **Files too large for the plan.** Maximum file sizes depend on the plan, and oversized files fail.
+- **Metadata that doesn't fit the target fields:** a field that doesn't exist or is disabled, a value of the wrong type, a list value that isn't one of the field's options, a missing value for a mandatory field, or a value that breaks the field's validation rules. A mandatory field without a default applies to every upload, so check it against every row, including video, raw files, and companion files such as captions and posters: an upload without a value fails.
+- **Files too large for the plan.** Maximum file sizes depend on the plan and the asset type, and oversized files fail. Read the real limits from the Admin API's `usage` method (`media_limits`, which also has the maximum image megapixels) rather than relying on what someone remembers.
 
 ### Public IDs and the mapping
 
 - Generate each `public_id` from a stable source identifier, not the original filename alone. A public ID must be unique within its `resource_type` and delivery type, so filenames collide whenever the folder isn't part of the public ID, which is the default in dynamic folder mode.
 - Follow the public ID rules in the cloudinary-upload skill (length, forbidden characters, no extension except for `raw`).
 - **Collisions are the most common silent failure.** `AP003.jpg` and an `AP003.pdf` uploaded as an image both become `AP003`, and the second upload is either skipped or overwrites the first. Derive every target public ID first, then check for duplicates within each `resource_type`. Professional Services also flag IDs that differ only by case.
-- In dynamic folder mode, set `display_name` to the original filename. It defaults to the public ID, so the Media Library would otherwise show IDs like `c-1003`.
+- In dynamic folder mode, set `display_name` to the original filename or title. It defaults to the public ID, so the Media Library would otherwise show IDs like `c-1003`. A display name can have spaces and special characters but no forward slashes, so replace any `/` in a title.
+- Folder names that differ only by case (`Shoes` and `shoes`) usually mean one folder. Ask which one to keep rather than creating both.
 - Keep the mapping (source ID or URL, new public ID, asset type, delivery URL) as a deliverable. Rewiring pages, CMS fields, and redirects is then mechanical.
 
 ### Metadata mapping
@@ -137,16 +139,17 @@ Whoever owns the source data usually produces the export, because only they unde
 | Other free text (credit, notes) | `context`, under keys you name |
 
 - **Create the structured metadata fields, and the allowed values of list fields, before migrating**, in the Console or with the Admin API's metadata field methods. Make sure none of them are disabled: on one migration, disabled fields caused most of the failed test uploads.
-- For single- and multi-select fields, send each option's `external_id`, not its display label. Send dates as `YYYY-MM-DD`.
+- For single- and multi-select fields, send each option's `external_id`, not its display label. Map every label in the export to an option, split multi-value cells on the export's separator, and block any row with a label that maps to nothing.
+- Send dates as `YYYY-MM-DD`. A date like `6/1/2025` is ambiguous: confirm month-first or day-first with the data owner. A column that mixes formats suggests the file went through a spreadsheet.
 - Tags are case-sensitive, so normalize their case in the inventory.
-- Store the source system's ID on every asset, so an asset can always be traced back. Prefer a structured metadata field: on one migration, an add-on overwrote `context` on video assets.
+- Store the source system's ID on every asset, so an asset can always be traced back. Prefer a structured metadata field: on one migration, an add-on overwrote `context` on video assets. If the field meant for it is disabled, ask for it to be enabled, and don't send values for it while it's disabled.
 - Structured metadata can also be added after upload, by importing a CSV in the Media Library (up to 10,000 assets per import). That CSV doesn't cover tags or context, so set those during the upload.
 
 ### Upload settings
 
 - Put the shared parameters in an upload preset, and keep per-asset values (`public_id`, `asset_folder`, `metadata`, `tags`, `context`) in the request. See the cloudinary-upload skill for presets, folder modes, and precedence.
 - Decide the backup and overwrite policy, and set both explicitly in the preset or the request. Backup can be turned on for the whole product environment, or per upload with `backup: true`.
-- Remote sources: for stable URLs, pass the source URL as the `file` to upload, so Cloudinary fetches it without a local download. For private S3, Google Cloud Storage, or Azure storage, the bucket must first be allowed for the product environment ([Upload from a private storage URL](https://cloudinary.com/documentation/upload_parameters.md?install_source=skillspack&referrer=migration-skill#upload_from_a_private_storage_url)). For signed URLs that expire, or a host that refuses or throttles Cloudinary's fetch, download each file and upload it straight away instead.
+- Remote sources: for stable URLs, pass the source URL as the `file` to upload, so Cloudinary fetches it without a local download. For private S3, Google Cloud Storage, or Azure storage, the bucket must first be allowed for the product environment, and then you pass its storage URL, for example `s3://my-bucket/my-path/example.jpg` ([Upload from a private storage URL](https://cloudinary.com/documentation/upload_parameters.md?install_source=skillspack&referrer=migration-skill#upload_from_a_private_storage_url)). For signed URLs that expire, or a host that refuses or throttles Cloudinary's fetch, download each file and upload it straight away instead.
 - Use incoming transformations (`transformation` on upload) only to deliberately change originals, for example to cap their size. They replace the original you're migrating.
 - For uploads that finish asynchronously (`async`, `eager_async`), set a `notification_url` so the results reach your report.
 - If Cloudinary can't reach the files (behind a login or a firewall, or only shared through Dropbox, Box, or Google Drive links), stage them in an S3, Google Cloud Storage, or Azure bucket first, or upload them from disk with the CLI.
@@ -154,17 +157,17 @@ Whoever owns the source data usually produces the export, because only they unde
 
 ## Run it
 
-- **Pilot first.** Upload a small sample (a few dozen on a large migration) that covers every type, folder, and metadata shape. Check each in the Media Library and through its delivery URL, then fix the mapping before the full run. Run the pilot on a test product environment, or delete the pilot assets before the full run: with `overwrite: false`, the full run skips them, so fixes to the mapping never reach them.
+- **Pilot first.** Upload a small sample that covers every type, folder, and metadata shape: at least one row of each, and a few dozen on a large migration. Check each in the Media Library and through its delivery URL, then fix the mapping before the full run. Run the pilot on a test product environment, or delete the pilot assets before the full run: with `overwrite: false`, the full run skips them, so fixes to the mapping never reach them.
 - **Confirm the target before a bulk run.** Show the user the cloud name and the upload parameters, and wait for their go-ahead.
-- **Concurrency and HTTP 420:** follow the cloudinary-upload skill (Parallel Uploads and Rate Limiting). Start around 10 concurrent uploads and raise it gradually. Cloudinary's bulk migration script runs at 20. Run video at lower concurrency than images.
-- **Idempotency:** explicit `public_id` with `overwrite: false`, so a retried request that had actually succeeded doesn't duplicate anything. Track done and failed rows, so the run can stop and resume. If you do overwrite, note that depending on the product environment's settings, overwriting can clear an asset's tags and metadata.
+- **Concurrency and HTTP 420:** follow the cloudinary-upload skill (Parallel Uploads and Rate Limiting). Run video at lower concurrency than images.
+- **Idempotency:** follow the cloudinary-upload skill on `public_id` and `overwrite`. For a migration that means an explicit `public_id` with `overwrite: false`, and tracking done and failed rows so the run can stop and resume. If you do overwrite, note that depending on the product environment's settings, overwriting can clear an asset's tags and metadata.
 - **Retry in rounds.** Most network failures (timeouts, partial downloads) succeed on a second attempt. After a run, filter the failed rows from the report and use them as the next round's input.
-- **Large files:** use the upload skill's large-file method, with a longer request `timeout`. A large upload that times out on the client may still complete on Cloudinary, so wait before retrying it with `overwrite: false`.
+- **Large files:** for files you send yourself, use the cloudinary-upload skill's Large Files method with a longer request `timeout`. A URL Cloudinary fetches isn't chunked, and chunking doesn't raise the plan's maximum file size. A large upload that times out on the client may still complete on Cloudinary, so wait before retrying it with `overwrite: false`.
 - **Write a report row per asset**, including rows held back by validation (status `blocked`, with the reason). Each row is the input row plus the status, the operation (uploaded, overwritten, or skipped as already existing), any error, the resulting public ID, and the etag. Keep the full request and response in a log too. The report is the old-to-new mapping and drives the reconciliation.
 
 ### Example: one inventory row and the upload that reads it
 
-An inventory row (CSV), with structured metadata columns named by field `external_id`:
+An inventory row (CSV), with structured metadata columns named by field `external_id`. The example assumes structured metadata fields `source_id`, `sku_id`, and `region_id` exist:
 
 ```csv
 source_id,source_url,file_name,resource_type,public_id,asset_folder,tags,alt,sku_id,region_id
@@ -185,11 +188,15 @@ async function migrateRow(row) {
       asset_folder: row.asset_folder,          // dynamic folder mode
       display_name: row.file_name,
       overwrite: false,
-      tags: [...row.tags.split('|'), 'migration-2026-11'],
-      context: { alt: row.alt, source_id: row.source_id },
-      metadata: { sku_id: row.sku_id, region_id: row.region_id.split('|') },
+      tags: [...row.tags.split('|').filter(Boolean), 'migration-2026-11'],
+      context: { alt: row.alt },
+      metadata: {
+        source_id: row.source_id,
+        sku_id: row.sku_id,
+        region_id: row.region_id.split('|').filter(Boolean),
+      },
     });
-    const op = r.existing ? 'skipped_existing' : 'uploaded';
+    const op = r.overwritten ? 'overwritten' : r.existing ? 'skipped_existing' : 'uploaded';
     return { ...row, status: 'done', operation: op, cld_public_id: r.public_id, etag: r.etag, error: '' };
   } catch (e) {
     return { ...row, status: 'failed', operation: '', cld_public_id: '', etag: '', error: e.message || String(e) };
@@ -221,7 +228,7 @@ cld upload_dir -f Products -o overwrite false -w 10 ./originals
 | --- | --- |
 | A DAM | Its export or API for original files, plus a metadata export. Ask the data owner for an admin export, and check whether its download links expire. Known traps per DAM (AEM/Scene7, Canto, Cumulus, Acquia) are in [references/dam-sources.md](references/dam-sources.md). |
 | Cloud storage | Usually already the originals. Upload from the bucket URL (allow the bucket first). |
-| A video platform | Per-platform routes in [references/source-platforms.md](references/source-platforms.md): Wistia and Brightcove expose the master, Vimeo's API doesn't say which file is the original, and YouTube has no route at all. |
+| A video platform | Per-platform routes in [references/source-platforms.md](references/source-platforms.md): Wistia and Brightcove expose the master, Vimeo has one only if the account kept source files, and YouTube has no API route to the original. |
 | A website only | Find the media (below), and ask whether higher-resolution originals exist anywhere. |
 
 When you can't fetch an original yourself, ask the data owner to provide it. If they can't, ask which file to use in its place. Never silently substitute a scraped rendition.
@@ -238,7 +245,9 @@ When you can't fetch an original yourself, ask the data owner to provide it. If 
 - `ffprobe` what you downloaded: resolution, bitrate, and whether there's an audio stream at all. Without one, transcription and chapters can't work.
 - Keep human-authored captions, chapters, and titles. A caption a person wrote beats `auto_transcription` output, and cue points often hold product bindings Cloudinary can't infer.
 - Prefer download-then-upload when platform URLs are signed or expire.
-- Use `eager_async` for any eager video transformations. The cloudinary-video skill covers preparing and delivering the migrated video.
+- Use `eager_async` for any eager video transformations. The cloudinary-video skill covers preparing and delivering the migrated video, including the player's `textTracks` and poster options.
+- **Captions and posters are separate files.** Download each caption track through the platform's API, and upload it as `raw` with its extension (`.vtt`, `.srt`) in the public ID. Upload a custom poster or thumbnail as an image. Give each one its own inventory row that names its video, and record the video-to-caption and video-to-poster links in the mapping. Per-platform caption routes are in [references/source-platforms.md](references/source-platforms.md).
+- A video platform's privacy settings (unlisted, hidden, password, domain-restricted) have no direct equivalent in an `upload`-type asset. List which videos had them, and ask whether those need `authenticated` or `private` delivery.
 
 ### Raw files
 
@@ -275,7 +284,7 @@ Before starting a bulk run, confirm:
 1. ✅ The inventory has one row per source file, with a stable source ID and a `resource_type`
 2. ✅ Every source is reachable, or its row is flagged
 3. ✅ No two rows share a target public ID within the same `resource_type`
-4. ✅ Every structured metadata field and list value exists, is enabled, and is sent by `external_id`
+4. ✅ Every structured metadata field and list value exists, is enabled, and is sent by `external_id`, and every row (companion files included) has a value for each mandatory field
 5. ✅ The originals come from the source system, not a website or player rendition
 6. ✅ `overwrite` and backup are set explicitly, and the pilot didn't run on the production environment (or its assets were deleted)
 7. ✅ The user has confirmed the cloud name and upload parameters
@@ -286,7 +295,7 @@ After the run: every inventory row is accounted for, and every "overwritten" and
 ## Related Skills
 
 - **cloudinary-upload**: upload parameters, presets, folder modes, public ID rules, concurrency, and large files.
-- **cloudinary-video**: preparing and delivering migrated video.
+- **cloudinary-video**: preparing and delivering migrated video, including attaching migrated captions and posters in the player. It doesn't cover getting video off another platform; that's in this skill.
 - **cloudinary-transformations**: delivery URLs and named transformations after migration, including `f_auto` and `q_auto`.
 - **cloudinary-docs**: anything this skill doesn't cover.
 
@@ -312,5 +321,5 @@ After the run: every inventory row is accounted for, and every "overwritten" and
 - Methods, parameters, and limits come from the Cloudinary docs (November 2026).
 - The migration process and the report format follow Cloudinary's published bulk migration guidance (the blog post and the open-source script above).
 - The failure patterns and the DAM traps in [references/dam-sources.md](references/dam-sources.md) come from Cloudinary Professional Services' migration projects. They reflect a handful of projects, not every DAM version.
-- The video platform routes in [references/source-platforms.md](references/source-platforms.md) are documentation research, not tested calls. Which Vimeo field carries the untranscoded original is unresolved.
-- An agent following this skill ran a full test migration (November 2026): a DAM export of 11 images, a video, and a raw file with planted problems, into a fresh product environment. It caught every planted problem before uploading, and the migrated assets were checked independently. It hasn't yet been used on a real customer migration.
+- The video platform routes in [references/source-platforms.md](references/source-platforms.md) are documentation research (September 2026, re-checked November 2026), not tested calls. Which Vimeo array holds the `source` entry is inferred, not tested, and that YouTube Takeout returns originals comes from a 2012 report, not Google's current help.
+- An agent following this skill ran a full test migration (November 2026): a DAM export of 11 images, a video, and a raw file with planted problems, into a fresh product environment. It caught every planted problem before uploading, and the migrated assets were checked independently. A second agent planned a Vimeo and S3 migration as a dry run against mock API responses, and the gaps it found are covered here. It hasn't yet been used on a real customer migration.

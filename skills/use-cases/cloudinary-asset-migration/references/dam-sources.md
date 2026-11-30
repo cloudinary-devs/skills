@@ -9,6 +9,9 @@ export before uploading, and check every source URL is reachable first.
 
 ## Adobe Experience Manager and Scene7 (Dynamic Media)
 
+- First find out whether the customer uses Adobe's DAM (AEM Assets),
+  Scene7/Dynamic Media, or both. With both, Scene7 can hold assets that aren't
+  in the DAM, so both may need migrating.
 - The metadata export usually has to come through Adobe, which can be slow.
   Ask for it early.
 - Scene7 delivery URLs return processed images by default. Request full-size,
