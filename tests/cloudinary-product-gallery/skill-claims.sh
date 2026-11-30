@@ -100,12 +100,12 @@ code=$(curl -s -o /dev/null -w '%{http_code}' --path-as-is "http://127.0.0.1:$PO
 kill "$SERVER_PID" 2>/dev/null; sleep 0.5
 PORT=$((20000 + RANDOM % 20000))
 node "$PREVIEW" --page "$TMP/page.html" --selector "#gallery" --cloud demo --version 2.0.3 \
-  --public-id id_one --public-id id_two --keep-order --secure-distribution images.example-store.com \
+  --public-id id_one --public-id id_two --secure-distribution images.example-store.com \
   --desktop-min-width 960 --columns 2 --spacing 3 --port "$PORT" >/dev/null 2>&1 &
 SERVER_PID=$!
 sleep 1
 flagged=$(curl -s -D "$TMP/h2" "http://127.0.0.1:$PORT/")
-for want in '"publicId":"id_one"' '"publicId":"id_two"' 'sort: "none"' 'secureDistribution: "images.example-store.com"' 'mode: "expanded"' 'matchMedia'; do
+for want in '"publicId":"id_one"' '"publicId":"id_two"' 'secureDistribution: "images.example-store.com"' 'mode: "expanded"' 'matchMedia'; do
   printf '%s' "$flagged" | grep -qF -- "$want" && _ok "new flags: swap script contains $want" || _no "new flags: swap script contains $want" "missing"
 done
 grep -i "^content-security-policy" "$TMP/h2" | grep -q "https://images.example-store.com" && _ok "--secure-distribution host is allowed in the policy" || _no "--secure-distribution host is allowed in the policy" "$(grep -i '^content-security' "$TMP/h2")"

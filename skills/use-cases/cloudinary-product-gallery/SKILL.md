@@ -142,7 +142,9 @@ mediaAssets: [
 ]
 ```
 
-Assets appear sorted by public ID by default. Use `sortProps` to change it.
+Order: assets you list individually appear in the order you list them. Assets
+found by tag are sorted by public ID, ascending. Setting `sortProps` sorts
+everything, including the assets you listed individually.
 Upload commands and naming are in
 [references/media-preparation.md](references/media-preparation.md).
 

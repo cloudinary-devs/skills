@@ -77,12 +77,13 @@ policy. Check first that the host serves standard paths, for example
 `curl -s -o /dev/null -w '%{http_code}' https://images.example-store.com/image/upload/w_400/<public id>`
 returns `200`.
 
-The widget sorts assets by public ID. If the store's public IDs are hashes, the
-order will look random: add `--keep-order` to show the assets in the order you
-listed them. That sets the `sort: "none"` parameter, which the reference marks
-deprecated in favour of `sortProps`, whose other sources are contextual or
-structured metadata. For a real integration, store a sort key in metadata and
-use `sortProps`.
+The widget sorts the assets it finds by tag by public ID, ascending. If the
+store's public IDs are hashes, that order will look random. Assets passed with
+`--public-id` keep the order you list them in, so list them in the order you
+want to see. (The deprecated `sort: "none"` does not keep tag results in any
+other order, so the script has no flag for it.) For a real integration, store a
+sort key in metadata and use `sortProps`, whose other sources are contextual or
+structured metadata.
 
 6. Open `http://127.0.0.1:4173/` for the swapped page and
    `http://127.0.0.1:4173/?original` for the page as saved, side by side at a

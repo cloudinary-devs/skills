@@ -21,8 +21,10 @@ them in chat or put them in files.
 
 Why this shape:
 
-- The gallery orders assets alphanumerically by public ID, so the zero-padded
-  suffix sets the display order, including the order of spin frames.
+- The gallery orders the assets it finds by tag alphanumerically by public ID,
+  so the zero-padded suffix sets the display order, including the order of spin
+  frames. Assets you list individually by public ID keep the order you list
+  them in.
 - A product's images and videos can share a tag because `mediaType` selects
   which of them to fetch. Spin frames are images, so they need their own tag or
   they would also appear as ordinary images.

@@ -7,7 +7,7 @@
 //     --cloud your-cloud-name --version <pinned version> --tag sku-1042 \
 //     [--video-tag sku-1042] [--spin-tag sku-1042-360] [--model <public id>] \
 //     [--desktop-min-width 960 --columns 2 --spacing 3] \
-//     [--public-id <id> ...] [--keep-order] [--secure-distribution images.example-store.com] \
+//     [--public-id <id> ...] [--secure-distribution images.example-store.com] \
 //     [--aspect 3:4] [--crop fill] [--allow https://images.example-store.com] \
 //     [--port 4173]
 //
@@ -45,7 +45,6 @@ const { values: a } = parseArgs({
     model: { type: "string" },
     "public-id": { type: "string", multiple: true, default: [] },
     "secure-distribution": { type: "string" },
-    "keep-order": { type: "boolean", default: false },
     "desktop-min-width": { type: "string" },
     columns: { type: "string", default: "2" },
     spacing: { type: "string", default: "3" },
@@ -159,7 +158,6 @@ window.addEventListener("load", () => {
       container: "#pgw-preview",
       cloudName: ${embed(a.cloud)},
       aspectRatio: ${embed(a.aspect)},
-      ${a["keep-order"] ? 'sort: "none",' : ""}
       ${a["secure-distribution"] ? `secure: true, privateCdn: true, secureDistribution: ${embed(a["secure-distribution"])},` : ""}
       mediaAssets: ${embed(mediaAssets)},
     });
