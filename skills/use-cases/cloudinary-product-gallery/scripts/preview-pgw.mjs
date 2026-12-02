@@ -65,7 +65,7 @@ if (a.version === "latest") {
   fail("pin an exact widget version from the changelog; 'latest' can change under you");
 }
 if (!/^[A-Za-z0-9_-]+$/.test(a.cloud)) fail("--cloud must be a cloud name, not a URL");
-if (!/^\d+\.\d+\.\d+$/.test(a.version)) fail("--version must look like 2.0.3");
+if (!/^\d+\.\d+\.\d+(-beta\.\d+)?$/.test(a.version)) fail("--version must look like 2.0.3 or 2.1.0-beta.0");
 if (!/^[a-z]+$/.test(a.crop) || !["fill", "pad"].includes(a.crop)) fail("--crop must be fill or pad");
 for (const k of ["desktop-min-width", "columns", "spacing"]) {
   if (a[k] !== undefined && !/^\d+$/.test(a[k])) fail(`--${k} must be a whole number of pixels or columns`);
@@ -120,7 +120,7 @@ const csp = [
   `font-src 'self' data: https://fonts.gstatic.com`,
   `img-src 'self' data: blob: ${allowed.join(" ")}`,
   `media-src 'self' blob: ${allowed.join(" ")}`,
-  `connect-src 'self' ${allowed.join(" ")}`,
+  `connect-src 'self' blob: https://www.gstatic.com/draco/ ${allowed.join(" ")}`,
   "worker-src 'self' blob:",
   "frame-src 'none'",
   "object-src 'none'",
@@ -145,8 +145,8 @@ window.addEventListener("load", () => {
   const s = document.createElement("script");
   s.src = ${embed(`${cdn}/${a.version}/all.js`)};
   s.onload = () => {
-    // Layout by viewport width, because the widget's own viewportBreakpoints
-    // follow the widget's width, not the page's.
+    // Layout by viewport width, picked once at load. The widget's own
+    // viewportBreakpoints also match the viewport width but update on resize.
     const minWidth = ${embed(a["desktop-min-width"] ? Number(a["desktop-min-width"]) : null)};
     const desktop = minWidth !== null && matchMedia("(min-width: " + minWidth + "px)").matches;
     const layout = minWidth === null ? {} : desktop

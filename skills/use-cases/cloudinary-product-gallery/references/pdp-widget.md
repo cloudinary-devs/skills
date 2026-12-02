@@ -30,8 +30,8 @@ viewportBreakpoints: [
 ]
 ```
 
-The breakpoint is matched against the **widget's** width, and a breakpoint's
-options apply at that width or below. The widget fills its container: size the
+The breakpoint is matched against the **viewport** width (not the widget's
+width), and a breakpoint's options apply at that width or below. The widget fills its container: size the
 container with CSS (`max-width`, a grid or flex cell). There are no `width` or
 `height` options.
 

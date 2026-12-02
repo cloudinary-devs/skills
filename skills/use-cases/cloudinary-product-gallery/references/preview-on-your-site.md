@@ -51,9 +51,9 @@ pdp-integration.md.
    `thumbnails`, `indicators`), `zoomProps`, `aspectRatio`. The script takes
    the common ones as flags (`--aspect`, `--desktop-min-width`, `--columns`,
    `--spacing`); for anything else, edit the `galleryWidget({...})` call in the
-   script's `swapScript`. The widget's own `viewportBreakpoints` follow the
-   widget's width, not the page's, so use `--desktop-min-width` when the store
-   switches layout at a viewport width.
+   script's `swapScript`. `--desktop-min-width` picks the layout once at load
+   from the viewport width. In a real integration, use the widget's own
+   `viewportBreakpoints`, which also match the viewport width and update on resize.
 4. Get the current widget version from the changelog and pin it.
 5. Run the preview:
 
