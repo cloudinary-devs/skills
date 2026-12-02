@@ -1,6 +1,6 @@
 ---
 name: cloudinary-product-gallery
-description: "End-to-end recipe for adding product galleries to an e-commerce site: product listing pages (PLPs) with fast, consistent thumbnails, and product detail pages (PDPs) with images, video, 360 spin sets and 3D models in the Cloudinary Product Gallery widget. Use when adding a gallery to a product page, building a product grid or category page, adding a 360 spin or 3D model viewer, moving from Product Gallery v1 to v2, or previewing the Product Gallery widget on an existing store page."
+description: "End-to-end recipe for adding product galleries to an e-commerce site or storefront: product listing pages (PLPs) with fast, consistent thumbnails, and product detail pages (PDPs) with images, video, 360 spin sets and 3D models in the Cloudinary Product Gallery widget. Use when adding a gallery to a product page or storefront, building a product grid or category page, adding a 360 spin or 3D model viewer, moving from Product Gallery v1 to v2, or previewing the Product Gallery widget on an existing store page."
 license: MIT
 metadata:
   author: cloudinary
@@ -81,13 +81,17 @@ players outside a product page (cloudinary-video), or editing the Media Library.
    [references/plp-patterns.md](references/plp-patterns.md).
 3. **Tags are the content model.** One tag per product's images, one for its
    videos, one for its spin frames, so adding media needs no code change. Use
-   explicit `publicId` only for single, hand-picked assets.
+   explicit `publicId` only for single, hand-picked assets. A tag lets one asset
+   belong to several products; a SKU in the public ID suits only assets that
+   belong to exactly one product
+   ([references/media-preparation.md](references/media-preparation.md)).
 4. **Match the PLP card and the PDP viewer** in aspect ratio and crop so the
    thumbnail the shopper clicked is the first thing the gallery shows.
 5. **Reserve the gallery's space in CSS** (width and `aspectRatio`) so the page
    does not shift when the widget loads.
 6. **Use alt text from metadata**, not the default "Gallery asset n of m"
-   (see [references/pdp-widget.md](references/pdp-widget.md)).
+   (see [references/pdp-widget.md](references/pdp-widget.md), which also covers
+   offering to generate captions when there is no alt text to start from).
 7. **Say what is not available** (no 3D support for a format, an add-on, a
    restricted setting) and name the fix instead of silently dropping the media.
 
@@ -114,6 +118,7 @@ environment.
 
 | Situation | Use |
 | --- | --- |
+| Shopify, Salesforce Commerce Cloud, commercetools or another platform with a Cloudinary [integration](https://cloudinary.com/documentation/integrations.md?install_source=skillspack&referrer=gallery-skill) | Start with the integration's own gallery instructions, and use this skill for what the integration does not cover (PLP cards, media preparation, widget options) |
 | Next.js App Router | npm package with `resolveConfig` in a Server Component and `<Gallery>` in a Client Component |
 | React without SSR | npm package, `<Gallery>` rendered on the client |
 | Other React server rendering (Express, Remix) | npm package, `renderToString` plus `hydrateRoot` |
@@ -188,6 +193,15 @@ created and get approval before generating.
 | --- | --- | --- |
 | Different product shots from one image | Uses the product's existing image as a reference to generate new scenes or angles, for example "Place the product from [1] on a marble kitchen counter, soft morning light" | [Image Generation](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=gallery-skill): the `generate-image-from-images` tool of the Asset Management MCP server, or the Console, or the API. Takes up to four reference images. Accounts get a free monthly credit allotment; beyond it, a paid plan is needed |
 | A short product video from an image | Animates a product image into a short video, optionally with a prompt describing the motion | [Image to Video](https://cloudinary.com/documentation/image_to_video_addon.md?install_source=skillspack&referrer=gallery-skill) (Beta): the Image to Video app in the Console, or the [Image to Video API](https://cloudinary.com/documentation/image_to_video_reference.md?install_source=skillspack&referrer=gallery-skill) (submit an image and a prompt as a generation job, poll it until it completes, then read the video's asset details and URL; the optional `folder` parameter sets where it is saved). Enabled by an add-on subscription. It uses credits, with a one-time free allocation to try it. The API uses your API key and secret from the environment, and it can change before general release |
+
+Two more offers need no new photography and no generation add-on. They are
+delivery transformations, so they create no asset until someone saves the
+result:
+
+| Offer | What it does | How |
+| --- | --- | --- |
+| Colour variants, background swaps | Shows the same product in other colours or scenes | Use cloudinary-transformations for the recolour and background effects. Offer it once, say it uses transformation credits, and check the result against the real product |
+| A zoom-and-pan loop from a still | Adds gentle movement to a product image, for a PLP card or hover preview | The [`zoompan` effect](https://cloudinary.com/documentation/transformation_reference_e_effect_zoompan.md?install_source=skillspack&referrer=gallery-skill) on the image URL with an `.mp4` extension, for example `e_zoompan:mode_ofl;maxzoom_2;du_4;fps_30`. The widget fetches videos by tag, so a clip that should appear in the gallery has to be saved as a video asset first |
 
 After generating, tag the new assets the same way as the product's other media
 (see [references/media-preparation.md](references/media-preparation.md)) so the

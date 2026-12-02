@@ -86,6 +86,29 @@ Autoplaying video in a grid is expensive. If the brand wants it:
 - Build the player and delivery with cloudinary-video, which decides
   progressive versus adaptive delivery per source.
 
+For a product with only a still, an `e_zoompan` clip can serve as the loop:
+the image URL with an `.mp4` extension, for example
+`.../image/upload/e_zoompan:mode_ofl;maxzoom_2;du_4;fps_30/c_fill,ar_3:4,w_400/products/sku-1042/sku-1042_01.mp4`.
+It is a delivery transformation, so the first request for each size is
+generated on demand. Keep it for the hover-previewed card, as above. Leave
+`g_auto` out of the crop step: with `zoompan` it returned HTTP 500 in testing.
+
+## Missing images
+
+A new product, a deleted asset or an expired one would otherwise leave a broken
+image in the grid. Add a default image with `d_<public-id>.<format>` ahead of
+the public ID; Cloudinary serves it in place of the missing asset, with the
+same crop and size applied:
+
+```
+https://res.cloudinary.com/your-cloud-name/image/upload/c_fill,ar_3:4,g_auto,w_400/d_placeholder.jpg/f_auto/q_auto/products/sku-9999/sku-9999_01
+```
+
+Upload one neutral placeholder (for example public ID `placeholder`) in the
+product ratio. The request still returns an image rather than a 404, so
+monitor missing media some other way (for example a report of products with no
+asset under their tag) instead of relying on broken-image errors.
+
 ## Match the PDP
 
 | Setting | PLP | PDP widget |

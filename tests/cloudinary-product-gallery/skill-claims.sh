@@ -64,6 +64,17 @@ done
 got=$(curl -s -o /dev/null -w '%{content_type}' -H 'Accept: image/avif,image/webp' "$DEMO/image/upload/c_fill,ar_3:4,g_auto,w_400/f_auto/q_auto/sample")
 [ "$got" = "image/avif" ] && _ok "f_auto negotiates AVIF for a browser that accepts it" || _no "f_auto negotiates AVIF" "got $got"
 
+section "Missing images, zoompan loops, captions (plp-patterns.md, pdp-widget.md)"
+status "d_ default image is served for a missing asset (with f_auto/q_auto)" "$DEMO/image/upload/c_fill,ar_3:4,g_auto,w_400/d_cld-sample.jpg/f_auto/q_auto/products/no-such-sku/no-such-sku_01"
+status "a missing asset without d_ is a 404" "$DEMO/image/upload/c_fill,ar_3:4,w_400/products/no-such-sku/no-such-sku_01" 404
+got=$(curl -s -o /dev/null -w '%{content_type}' "$DEMO/image/upload/e_zoompan:mode_ofl;maxzoom_2;du_4;fps_30/c_fill,ar_3:4,w_400/sample.mp4")
+case $got in video/mp4*) _ok "zoompan on an image URL with .mp4 returns video";; *) _no "zoompan returns video" "got $got";; esac
+status "zoompan with g_auto in the crop step still fails (documented in plp-patterns.md)" "$DEMO/image/upload/e_zoompan:mode_ofl;maxzoom_2;du_4;fps_30/c_fill,ar_3:4,g_auto,w_400/sample.mp4" 500
+doc_has "docs: captioning via detection parameter" "$DOCS/cloudinary_ai_content_analysis_image_analysis.md" 'detection: "captioning"'
+doc_has "docs: caption in info.detection.captioning.data" "$DOCS/cloudinary_ai_content_analysis_image_analysis.md" '"caption"'
+doc_has "docs: zoompan effect page exists" "$DOCS/transformation_reference_e_effect_zoompan.md" "zoompan"
+doc_has "guide: Search by metadata.sku for product assets" "$DOCS/ecommerce_workflows_product.md" "metadata.sku="
+
 section "Preview script (preview-pgw.mjs)"
 PREVIEW=$SKILL/scripts/preview-pgw.mjs
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"; [ -n "${SERVER_PID:-}" ] && kill "$SERVER_PID" 2>/dev/null' EXIT

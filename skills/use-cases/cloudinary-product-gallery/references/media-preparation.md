@@ -32,6 +32,46 @@ Why this shape:
   product keeps lists small.
 - The widget shows only assets of delivery type `upload`.
 
+## Linking assets to products
+
+| Method | Use when | Notes |
+| --- | --- | --- |
+| Tag per product (the default here) | An asset may belong to more than one product, such as a shared lifestyle shot | The widget fetches by tag, so no code change when media is added |
+| SKU in the public ID | Each asset belongs to exactly one product | Easy to read, but renaming an asset changes its URL |
+| A structured metadata field for the SKU | You need to find a product's assets from your own code, or filter in the Media Library | Create a string field (its `external_id`, for example `sku`), set it on upload or update, then look assets up with the Search API expression `metadata.sku=sku-1042`. A new value is searchable a few seconds later. See the [e-commerce guide](https://cloudinary.com/documentation/ecommerce_workflows_product.md?install_source=skillspack&referrer=gallery-skill) |
+
+Tags and a metadata field can be used together. Do not rely on filenames alone
+when the same file may serve several products.
+
+## Keep product images consistent
+
+If the catalog's photos differ in background, margins or size, apply one named
+transformation to all of them instead of repeating the steps in every URL. It
+keeps URLs short and means one place to change. Creating one changes the
+account, so show the definition and wait for approval:
+
+```bash
+# CLOUDINARY_URL is cloudinary://<key>:<secret>@<cloud>; the secret is never echoed
+CLOUD=${CLOUDINARY_URL##*@}; AUTH=${CLOUDINARY_URL#cloudinary://}; AUTH=${AUTH%@*}
+curl -s -u "$AUTH" -X POST "https://api.cloudinary.com/v1_1/$CLOUD/transformations" \
+  --data-urlencode "name=pdp_product_images" \
+  --data-urlencode "transformation=<steps to apply to every product image>"
+```
+
+Use it in the widget by listing it inside `transformation`:
+
+```js
+{ tag: "sku-1042", transformation: { transformation: ["pdp_product_images"] } }
+```
+
+Widget 2.0.3 adds it after the widget's own default crop (`.../t_pdp_product_images/...`).
+Add `prefixed: false` to run it before the defaults, for example when it
+removes a background. A `named: [...]` key is silently ignored, so use
+`transformation`. In a PLP card URL write `t_pdp_product_images` directly.
+Changing a named transformation later affects only newly generated derived
+images. For normalisation at upload time, put the steps in an upload preset
+(cloudinary-upload).
+
 ## Upload with the Node SDK
 
 ```js

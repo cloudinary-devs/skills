@@ -47,6 +47,7 @@ Images and spin frames get `crop: "pad"`, `background: "#FFFFFF"`,
 | Keep the whole product visible on a coloured background | `transformation: { crop: "pad", background: "#F4F1EC" }` |
 | Add a watermark | `transformation: { transformation: [{ overlay: "brand_logo", gravity: "south_east" }] }` |
 | Run a transformation before the defaults (for example background removal) | `transformation: { prefixed: false, effect: "background_removal" }` |
+| Apply a named transformation | `transformation: { transformation: ["pdp_product_images"] }` (runs after the defaults; add `prefixed: false` to run it first). See media-preparation.md |
 | Different thumbnail crop | `thumbnailTransformation` on the asset entry |
 
 Transformation objects use the JavaScript (legacy) syntax, not URL strings.
@@ -119,6 +120,29 @@ audio description, translated labels and spin or 3D rotate buttons, and changes
 the widget's internal markup (so recheck any CSS overrides). Read the
 [changelog](https://cloudinary.com/documentation/product_gallery_changelog.md?install_source=skillspack&referrer=gallery-skill)
 for the version you pin before relying on keyboard behaviour or markup.
+
+### When there is no alt text yet
+
+If the catalog has no image descriptions, offer once to generate draft captions
+with the AI Content Analysis add-on. It uses add-on quota, saves captions on the
+account's assets, and must be enabled first in the Console's Add-ons page:
+without it the call fails with "You don't have an active subscription for
+Cloudinary AI Content Analysis". Ask before running anything:
+
+- Ask for a caption with `detection: "captioning"`, on upload or on an
+  existing asset (Admin API update, `POST /resources/image/upload/<public_id>`).
+  The response carries the text in `info.detection.captioning.data.caption`
+  ([captioning docs](https://cloudinary.com/documentation/cloudinary_ai_content_analysis_image_analysis.md?install_source=skillspack&referrer=gallery-skill)).
+  The caption is only returned: it is not saved as alt text.
+- Save it in a second call to the same update endpoint with
+  `context=alt=<caption>`. With `mediaAltSource: "contextual"` and
+  `mediaAltId: "alt"` the gallery then renders it as the image's `alt`.
+- Captions describe the picture ("a bumblebee rests on a pink dahlia"), not
+  the product. Ask the user to review them and add the product name and colour
+  before the page ships.
+
+Tested with widget 2.0.3 on a fresh cloud: a caption requested on upload and on
+update, saved as `alt` context, and rendered as the `alt` of the gallery images.
 
 ## Theming and CSS
 
