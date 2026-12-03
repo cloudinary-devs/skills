@@ -38,7 +38,7 @@ Why this shape:
 | --- | --- | --- |
 | Tag per product (the default here) | An asset may belong to more than one product, such as a shared lifestyle shot | The widget fetches by tag, so no code change when media is added |
 | SKU in the public ID | Each asset belongs to exactly one product | Easy to read, but renaming an asset changes its URL |
-| A structured metadata field for the SKU | You need to find a product's assets from your own code, or filter in the Media Library | Create a string field (its `external_id`, for example `sku`), set it on upload or update, then look assets up with the Search API expression `metadata.sku=sku-1042`. A new value is searchable a few seconds later. See the [e-commerce guide](https://cloudinary.com/documentation/ecommerce_workflows_product.md?install_source=skillspack&referrer=gallery-skill) |
+| A structured metadata field for the SKU | You need to find a product's assets from your own code, or filter in the Media Library | Create a string field (its `external_id`, for example `sku`), set it on upload or update, then look assets up with the Search API expression `metadata.sku=sku-1042`. A new value is searchable a few seconds later. See the [e-commerce guide](https://cloudinary.com/documentation/ecommerce_workflows_product.md?install_source=skillspack&referrer=storefront-skill) |
 
 Tags and a metadata field can be used together. Do not rely on filenames alone
 when the same file may serve several products.
@@ -152,7 +152,7 @@ await cloudinary.uploader.upload("./models/sku-1042.glb", {
 
 Then reference it with `{ publicId: "products/sku-1042/sku-1042_model", mediaType: "3d" }`.
 Model delivery and conversion options are in the
-[3D transformations guide](https://cloudinary.com/documentation/transformations_on_3d_models.md?install_source=skillspack&referrer=gallery-skill).
+[3D transformations guide](https://cloudinary.com/documentation/transformations_on_3d_models.md?install_source=skillspack&referrer=storefront-skill).
 
 ## Existing assets with no tags
 

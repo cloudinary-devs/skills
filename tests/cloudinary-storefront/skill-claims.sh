@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Assert the factual claims the cloudinary-product-gallery skill makes, and
+# Assert the factual claims the cloudinary-storefront skill makes, and
 # exercise its preview script. A failure on a docs or CDN check means the SKILL
 # is stale, not that the code is broken.
 #
-#   ./tests/cloudinary-product-gallery/skill-claims.sh
+#   ./tests/cloudinary-storefront/skill-claims.sh
 #
 # Runs against Cloudinary's public `demo` cloud and needs no credentials.
 # Needs curl, python3 and Node 18 or later.
@@ -12,7 +12,7 @@ set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 . lib.sh
 
-SKILL=../../skills/use-cases/cloudinary-product-gallery
+SKILL=../../skills/use-cases/cloudinary-storefront
 DEMO=https://res.cloudinary.com/demo
 DOCS=https://cloudinary.com/documentation
 TAG=electric_car_product_gallery_demo

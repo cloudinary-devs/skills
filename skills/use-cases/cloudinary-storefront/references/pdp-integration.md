@@ -2,7 +2,7 @@
 
 Read this when writing the integration for a specific stack, or migrating from
 v1. Get the current widget version from the
-[changelog](https://cloudinary.com/documentation/product_gallery_changelog.md?install_source=skillspack&referrer=gallery-skill)
+[changelog](https://cloudinary.com/documentation/product_gallery_changelog.md?install_source=skillspack&referrer=storefront-skill)
 and pin it. The examples use `your-cloud-name`, the tag `sku-1042` and a
 `<version>` placeholder.
 
@@ -105,7 +105,7 @@ Call `resolveConfig` in an effect, then render `<Gallery>`. Remount with a
 `key` when the product changes, because the component has no `update()`. Lazy
 load it (`React.lazy`) so three.js, which the package imports for 3D, stays out
 of the main bundle. A complete component is in the
-[guide](https://cloudinary.com/documentation/product_gallery.md?install_source=skillspack&referrer=gallery-skill#using_the_npm_package_in_a_client_only_react_app).
+[guide](https://cloudinary.com/documentation/product_gallery.md?install_source=skillspack&referrer=storefront-skill#using_the_npm_package_in_a_client_only_react_app).
 
 ## Express, Remix and other React servers
 

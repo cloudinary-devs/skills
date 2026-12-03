@@ -2,7 +2,7 @@
 
 Read this when configuring how the Product Gallery looks and behaves. Source of
 truth: the
-[reference](https://cloudinary.com/documentation/product_gallery_reference.md?install_source=skillspack&referrer=gallery-skill).
+[reference](https://cloudinary.com/documentation/product_gallery_reference.md?install_source=skillspack&referrer=storefront-skill).
 Verify any parameter not shown here against it before using it.
 
 All snippets use the script-embed API. The npm `<Gallery>` takes the same
@@ -118,7 +118,7 @@ supports Tab, Enter (view or zoom), Esc (exit zoom) and Space (play or pause)
 in v2.0. A v2.1 pre-release changes the keyboard map and adds video captions,
 audio description, translated labels and spin or 3D rotate buttons, and changes
 the widget's internal markup (so recheck any CSS overrides). Read the
-[changelog](https://cloudinary.com/documentation/product_gallery_changelog.md?install_source=skillspack&referrer=gallery-skill)
+[changelog](https://cloudinary.com/documentation/product_gallery_changelog.md?install_source=skillspack&referrer=storefront-skill)
 for the version you pin before relying on keyboard behaviour or markup.
 
 ### When there is no alt text yet
@@ -132,7 +132,7 @@ Cloudinary AI Content Analysis". Ask before running anything:
 - Ask for a caption with `detection: "captioning"`, on upload or on an
   existing asset (Admin API update, `POST /resources/image/upload/<public_id>`).
   The response carries the text in `info.detection.captioning.data.caption`
-  ([captioning docs](https://cloudinary.com/documentation/cloudinary_ai_content_analysis_image_analysis.md?install_source=skillspack&referrer=gallery-skill)).
+  ([captioning docs](https://cloudinary.com/documentation/cloudinary_ai_content_analysis_image_analysis.md?install_source=skillspack&referrer=storefront-skill)).
   The caption is only returned: it is not saved as alt text.
 - Save it in a second call to the same update endpoint with
   `context=alt=<caption>`. With `mediaAltSource: "contextual"` and

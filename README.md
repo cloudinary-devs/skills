@@ -26,7 +26,7 @@ Skills are grouped by category below. The category is a folder in this repo only
 
 | Skill | Description |
 |---|---|
-| `cloudinary-product-gallery` | End-to-end recipe for adding product galleries to an e-commerce site: product listing pages (PLPs) with fast, consistent thumbnails, and product detail pages (PDPs) with images, video, 360 spin sets and 3D models in the Cloudinary Product Gallery widget. Use when adding a gallery to a product page, building a product grid or category page, adding a 360 spin or 3D model viewer, moving from Product Gallery v1 to v2, or previewing the widget on an existing store page. |
+| `cloudinary-storefront` | End-to-end recipe for the product pages of a storefront or e-commerce site: product listing pages (PLPs) with fast, consistent thumbnails, and product detail pages (PDPs) with images, video, 360 spin sets and 3D models in the Cloudinary Product Gallery widget. Use when starting, planning or building a storefront, online shop or e-commerce site (even if the stack and media aren't decided yet), adding a gallery to a product page, building a product grid or category page, adding a 360 spin or 3D model viewer, moving from Product Gallery v1 to v2, or previewing the Product Gallery widget on an existing store page. |
 
 ## Install
 
