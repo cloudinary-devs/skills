@@ -1,6 +1,6 @@
 ---
 name: cloudinary-product-gallery
-description: "End-to-end recipe for adding product galleries to an e-commerce site or storefront: product listing pages (PLPs) with fast, consistent thumbnails, and product detail pages (PDPs) with images, video, 360 spin sets and 3D models in the Cloudinary Product Gallery widget. Use when adding a gallery to a product page or storefront, building a product grid or category page, adding a 360 spin or 3D model viewer, moving from Product Gallery v1 to v2, or previewing the Product Gallery widget on an existing store page."
+description: "End-to-end recipe for adding product galleries to an e-commerce site or storefront: product listing pages (PLPs) with fast, consistent thumbnails, and product detail pages (PDPs) with images, video, 360 spin sets and 3D models in the Cloudinary Product Gallery widget. Use when starting, planning or building a storefront, online shop or e-commerce site (even if the stack and media aren't decided yet), adding a gallery to a product page, building a product grid or category page, adding a 360 spin or 3D model viewer, moving from Product Gallery v1 to v2, or previewing the Product Gallery widget on an existing store page."
 license: MIT
 metadata:
   author: cloudinary
