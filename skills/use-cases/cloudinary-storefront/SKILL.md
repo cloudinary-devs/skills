@@ -200,7 +200,7 @@ result:
 
 | Offer | What it does | How |
 | --- | --- | --- |
-| Colour variants, background swaps | Shows the same product in other colours or scenes | Use cloudinary-transformations for the recolour and background effects. Offer it once, say it uses transformation credits, and check the result against the real product |
+| Colour variants, background removal and swaps | Shows the same product in other colours, on a clean or consistent background, or in other scenes | Use cloudinary-transformations for the recolour and background effects. Background removal is `e_background_removal`, see `references/media-preparation.md`. Offer it once, say it uses transformation credits, and check the result against the real product |
 | A zoom-and-pan loop from a still | Adds gentle movement to a product image, for a PLP card or hover preview | The [`zoompan` effect](https://cloudinary.com/documentation/transformation_reference_e_effect_zoompan.md?install_source=skillspack&referrer=storefront-skill) on the image URL with an `.mp4` extension, for example `e_zoompan:mode_ofl;maxzoom_2;du_4;fps_30`. The widget fetches videos by tag, so a clip that should appear in the gallery has to be saved as a video asset first |
 
 After generating, tag the new assets the same way as the product's other media

@@ -27,6 +27,12 @@ https://res.cloudinary.com/your-cloud-name/image/upload/c_fill,ar_3:4,g_auto,w_4
 Use `c_pad` with a background colour instead of `c_fill` when cropping would
 cut off the product (shoes, jewellery on white).
 
+If the catalog's backgrounds are inconsistent, you can offer to add
+`e_background_removal` before the `c_pad` and `b_rgb:` step so every card has the
+same backdrop. Only add it if the user says yes. It is described in
+`media-preparation.md` (Clean or consistent backgrounds), including the 423 on
+the first request for each URL.
+
 ## Responsive `srcset`
 
 ```html

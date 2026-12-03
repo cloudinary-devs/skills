@@ -72,6 +72,41 @@ Changing a named transformation later affects only newly generated derived
 images. For normalisation at upload time, put the steps in an upload preset
 (cloudinary-upload).
 
+## Clean or consistent backgrounds
+
+This is an offer, not a default. Removing a background changes how the product
+looks, and some users want their photos as shot (lifestyle shots, models,
+products shown in context). Never add it to a URL, a named transformation or an
+upload preset unasked. If the photos have cluttered or mixed backdrops, say so
+once, briefly, and wait for a yes. If they decline, leave the images as they are
+and do not raise it again. Once they agree, remove the background with
+`e_background_removal` (see the [background removal guide](https://cloudinary.com/documentation/background_removal.md?install_source=skillspack&referrer=storefront-skill)), then pad onto
+one colour so every product sits on the same backdrop:
+
+```
+e_background_removal/c_pad,ar_3:4,b_rgb:F4F1EC
+```
+
+Show them the steps before you create anything. Put them in the named
+transformation from the section above, with
+`prefixed: false` in the widget so they run before the widget's own crop. It is
+a delivery transformation: it leaves the original untouched and uses
+transformation credits. Three things to know:
+
+- The first request for each URL can return **423** while the image is
+  generated, and a retry a few seconds later succeeds. Request each card and
+  gallery URL once before launch so shoppers never get the 423.
+- Check the result against the real product. Reflective, transparent and
+  white-on-white products can lose edges or parts.
+- Without a pad step the result has a transparent background. Keep a format
+  that supports transparency, which `f_auto` normally does, and do not force
+  `f_jpg`.
+
+To place the product in a generated scene instead, `e_gen_background_replace`
+is also available. Read the
+[generative background replace guide](https://cloudinary.com/documentation/generative_background_replace.md?install_source=skillspack&referrer=storefront-skill) before using it, and offer it only
+when the user asks for scenes.
+
 ## Upload with the Node SDK
 
 ```js
