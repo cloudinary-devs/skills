@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: cloudinary
   version: '1.1.1'
+  plugin: true
 ---
 
 # Cloudinary Transformation Rules

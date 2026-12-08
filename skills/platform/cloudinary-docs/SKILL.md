@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: cloudinary
   version: '1.2.1'
+  plugin: true
 ---
 
 # Cloudinary Documentation
