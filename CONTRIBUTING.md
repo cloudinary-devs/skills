@@ -45,6 +45,9 @@ metadata:
 - Include `license`, `metadata.author`, and `metadata.version` (semver).
 - Set `metadata.internal: true` on a work-in-progress skill that should not appear
   in the default install. Users can reveal it with `INSTALL_INTERNAL_SKILLS=1`.
+- Set `metadata.plugin: true` on a skill that should also ship in the
+  [Cloudinary plugin](https://github.com/cloudinary-devs/cloudinary-plugin). See
+  [Releasing](#releasing).
 
 ## Description shapes
 
@@ -111,8 +114,10 @@ skills from this repository. The skills also ship in two other places, which
 the Cloudinary docs team releases together shortly after the merge:
 
 - The [Cloudinary plugin](https://github.com/cloudinary-devs/cloudinary-plugin),
-  which carries a copy of some of these skills. A PR there syncs them from the
-  new `main` commit.
+  which carries a copy of every skill that sets `metadata.plugin: true` in its
+  frontmatter. A PR there syncs them from the new `main` commit, and adds any
+  newly flagged skill. Removing the flag doesn't remove a skill from the plugin:
+  that's a change in the plugin repository.
 - The skills index on cloudinary.com, which the version check in each skill
   compares against, and which `npx skills add https://cloudinary.com/documentation`
   installs from.
