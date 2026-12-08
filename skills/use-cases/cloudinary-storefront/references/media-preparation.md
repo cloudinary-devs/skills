@@ -193,8 +193,15 @@ Model delivery and conversion options are in the
 
 Tag them in place rather than re-uploading (a re-upload replaces assets and
 uses quota). With the Upload API, `cloudinary.uploader.add_tag("sku-1042", [publicIds])`
-adds a tag to assets by public ID. Show the list of public IDs and the tag
-first and wait for approval, since this changes the account.
+adds a tag to assets by public ID.
+
+Ask the user how to link each asset to its product: they can tag the assets
+themselves, or you can read the product from the public IDs when they already
+contain it (for example `blue-shirt_front` or `sku-1042_02`). For the second
+route, work out the naming pattern, then show a table of public ID and proposed
+tag. Mark any asset whose name does not fit the pattern, or could belong to more
+than one product, as unmatched instead of guessing. Show the whole table and
+wait for approval before tagging, since this changes the account.
 
 ## Validate
 

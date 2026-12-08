@@ -74,7 +74,7 @@ players outside a product page (cloudinary-video), or editing the Media Library.
    serves v1, security fixes only). Get the current version from the
    [changelog](https://cloudinary.com/documentation/product_gallery_changelog.md?install_source=skillspack&referrer=storefront-skill)
    before writing code; do not copy a version number from memory. Use the
-   newest stable release. A `-beta` pre-release (for example `2.1.0-beta.0`)
+   newest stable release. A `-beta` pre-release (for example `2.1.0-beta.1`)
    changes behaviour, so use one only when the user asks to try it, and say so.
 2. **PLP ≠ the widget.** A card is one image (optionally a second on hover or a
    short muted loop). Do not put a widget instance in every card. See
@@ -188,6 +188,12 @@ When a product has only one or two images, or the user wants a richer gallery
 without a new photo shoot, offer these once, briefly, and wait for a yes. Both
 use quota or credits and save new assets to the account, so state what will be
 created and get approval before generating.
+
+Generated media must stay true to the real product. Offer it only when the
+product already has at least one real photo, and always use that photo as the
+reference. Never generate a product from a text description alone, and never
+replace the real photos: generated shots add angles and scenes around them. If
+a product has no photo yet, say that it needs one first.
 
 | Offer | What it does | How |
 | --- | --- | --- |

@@ -16,6 +16,7 @@ configuration through `resolveConfig`.
 | Three layouts (wide, narrow, tiny) | `viewportBreakpoints`, see below |
 | All assets stacked in a scroll column (editorial layout) | `displayProps: { mode: "expanded", columns: 1, spacing: 8 }` |
 | Two-column grid of all assets | `displayProps: { mode: "expanded", columns: 2 }` |
+| Full-width first asset above a grid (v2.1.0-beta.1 or later) | `displayProps: { mode: "expanded", columns: 2, firstItemSpan: "all" }` |
 | Dots instead of thumbnails | `carouselStyle: "indicators"` |
 | Square, portrait or landscape viewer | `aspectRatio`: `square` (default), `1:1`, `3:4`, `4:3`, `5:7`, `9:16`, `16:9` and a few more |
 
@@ -116,7 +117,9 @@ accessibilityProps: { mediaAltSource: "contextual", mediaAltId: "alt" }
 `expanded`, `zoomProps.type` `popup`, `videoProps.controls` `play`. The widget
 supports Tab, Enter (view or zoom), Esc (exit zoom) and Space (play or pause)
 in v2.0. A v2.1 pre-release changes the keyboard map and adds video captions,
-audio description, translated labels and spin or 3D rotate buttons, and changes
+audio description, translated labels (`accessibilityProps.language` and `texts`,
+with the keys listed in the [reference](https://cloudinary.com/documentation/product_gallery_reference.md?install_source=skillspack&referrer=storefront-skill#accessibilitytexts))
+and spin or 3D rotate buttons, and changes
 the widget's internal markup (so recheck any CSS overrides). Read the
 [changelog](https://cloudinary.com/documentation/product_gallery_changelog.md?install_source=skillspack&referrer=storefront-skill)
 for the version you pin before relying on keyboard behaviour or markup.
@@ -180,4 +183,6 @@ expose events: use the script embed if you need them.
 
 `render()`, `update(options)`, `destroy()`, `on()`, `setItem(i)`, `nextItem()`,
 `prevItem()`, `getActiveItem()`, `getActiveIndex()`. Call `destroy()` before
-removing the container from the DOM, or the widget leaks memory.
+removing the container from the DOM, or the widget leaks memory. From
+v2.1.0-beta.1, `update(options)` can also change `transition`, turn
+`carouselLoop` off with `false`, and reset `texts` to English with `{}`.
