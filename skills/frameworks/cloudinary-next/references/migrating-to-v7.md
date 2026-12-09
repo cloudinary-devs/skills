@@ -34,7 +34,7 @@ Search the project for:
 | Code that calls `cloudinaryLoader` directly or uses `CloudinaryLoaderCldOptions` | `src` is now required. |
 | Option types imported from `@cloudinary-util/url-loader` | Some names and shapes changed. Prefer the types exported by `next-cloudinary`. |
 | Custom CSS targeting the video player | The player moved from v1.x to v4 (three majors). Check the styles still apply. |
-| `CldVideoPlayer` with `aspectRatio` | Known limitation in 7.0.x: the poster image fails to load (the video plays normally). See `references/video-player.md`. |
+| `CldVideoPlayer` with `aspectRatio` | In 7.0.0 the poster image fails to load; in 7.1.1 it fails only when `aspectRatio` is combined with a `transformation` that has settings in it. The video plays normally. See `references/video-player.md`. |
 
 `'use client'` wrappers that only existed so a component could render in a Server Component can stay; removing them is optional.
 
