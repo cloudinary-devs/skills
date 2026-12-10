@@ -110,25 +110,27 @@ the version of any skill that isn't already ahead of `main` on your branch
 ## Releasing
 
 Merging to `main` publishes the change straight away to anyone who installs the
-skills from this repository. The skills also ship in two other places, which
-the Cloudinary docs team releases together shortly after the merge:
+skills from this repository. Two other places pick it up a little later, usually
+within a working day:
 
 - The [Cloudinary plugin](https://github.com/cloudinary-devs/cloudinary-plugin),
   which carries a copy of every skill that sets `metadata.plugin: true` in its
-  frontmatter. A PR there syncs them from the new `main` commit, and adds any
-  newly flagged skill. Removing the flag doesn't remove a skill from the plugin:
-  that's a change in the plugin repository.
+  frontmatter. Set the flag in this repository to add a skill to the plugin.
+  Removing the flag doesn't remove the skill: that takes a change in the plugin
+  repository.
 - The skills index on cloudinary.com, which the version check in each skill
   compares against, and which `npx skills add https://cloudinary.com/documentation`
   installs from.
 
-Until that release, the index keeps the previous versions, so plugin users never
-see an update notice for a version they can't get yet.
+Cloudinary maintainers release those two together, so the index never shows a
+version that plugin users can't get yet.
 
-The plugin's version-check block is derived from `templates/version-check.md`
-by the plugin's sync script. If you reword the "Newer:" line or the
-`install_source` parameter in the template, update that script in the same
-release, or the sync fails.
+One change in this repository needs a matching change in the plugin repository.
+The plugin builds its own version-check block from `templates/version-check.md`
+in this repository. If you reword the "Newer:" line or the `install_source`
+parameter in that template, open a PR in the plugin repository that updates its
+`scripts/sync-skills.mjs` to match. Until that PR merges, the plugin can't sync
+new skill versions.
 
 ## Tests
 
