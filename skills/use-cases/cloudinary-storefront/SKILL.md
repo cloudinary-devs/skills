@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: cloudinary
   version: '1.0.0'
+  plugin: true
 ---
 
 # Cloudinary Storefront
