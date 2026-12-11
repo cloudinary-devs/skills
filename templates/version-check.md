@@ -1,4 +1,4 @@
-<!-- version-check:start (generated from templates/version-check.md, edit there and run scripts/check-version-block.sh --fix) -->
+<!-- version-check:start -->
 ## Before you start: check this skill is current
 
 Do this **at most once per conversation for this skill**, the first time you use it, once you know what the user needs. If the result is already in this conversation, don't repeat it. Skip it if the user or project instructions say not to. If the user asks you to stop running this check, offer to save "Skip the Cloudinary skills version check" to their project or user instructions (for example `AGENTS.md` or `CLAUDE.md`) or to your memory, and only save it if they agree.
