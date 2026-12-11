@@ -45,6 +45,9 @@ metadata:
 - Include `license`, `metadata.author`, and `metadata.version` (semver).
 - Set `metadata.internal: true` on a work-in-progress skill that should not appear
   in the default install. Users can reveal it with `INSTALL_INTERNAL_SKILLS=1`.
+- Set `metadata.plugin: true` on a skill that should also ship in the
+  [Cloudinary plugin](https://github.com/cloudinary-devs/cloudinary-plugin). See
+  [Releasing](#releasing).
 
 ## Description shapes
 
@@ -103,6 +106,31 @@ the version of any skill that isn't already ahead of `main` on your branch
 (one bump per branch, see Versioning). The block includes the skill's version, so also run
 `--fix` after every version bump. A new skill gets the block the same way. CI fails the
 `version-check-block` job on a missing, edited, or misplaced block.
+
+## Releasing
+
+Merging to `main` publishes the change straight away to anyone who installs the
+skills from this repository. Two other places pick it up a little later, usually
+within a working day:
+
+- The [Cloudinary plugin](https://github.com/cloudinary-devs/cloudinary-plugin),
+  which carries a copy of every skill that sets `metadata.plugin: true` in its
+  frontmatter. Set the flag in this repository to add a skill to the plugin.
+  Removing the flag doesn't remove the skill: that takes a change in the plugin
+  repository.
+- The skills index on cloudinary.com, which the version check in each skill
+  compares against, and which `npx skills add https://cloudinary.com/documentation`
+  installs from.
+
+Cloudinary maintainers release those two together, so the index never shows a
+version that plugin users can't get yet.
+
+One change in this repository needs a matching change in the plugin repository.
+The plugin builds its own version-check block from `templates/version-check.md`
+in this repository. If you reword the "Newer:" line or the `install_source`
+parameter in that template, open a PR in the plugin repository that updates its
+`scripts/sync-skills.mjs` to match. Until that PR merges, the plugin can't sync
+new skill versions.
 
 ## Tests
 
