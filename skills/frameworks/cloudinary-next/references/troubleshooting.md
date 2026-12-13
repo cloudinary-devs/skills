@@ -181,9 +181,9 @@ Use this when the user provides an error message, broken behavior, or asks for a
 ### "Cannot find module 'next-cloudinary/dist/cld-video-player.css'"
 - ✅ Solution: install `next-cloudinary`. This path works in v6 and v7; v7 also accepts `next-cloudinary/cld-video-player.css`.
 
-### Poster image is broken when `aspectRatio` is set (v7.0.x)
-- ❌ Problem: known limitation with Video Player v4. The video itself plays normally.
-- ✅ Solution: remove `aspectRatio` if it isn't needed, or also set a crop mode such as `cropMode="fill"`, which crops the video to that ratio. `cropMode` isn't in the TypeScript types yet, so it needs a cast. A fix is planned for a follow-up release.
+### Poster image is broken when `aspectRatio` is set (v7.0.0, and 7.1.1 with a `transformation`)
+- ❌ Problem: the video itself plays normally. In 7.0.0 the poster fails whenever `aspectRatio` is set without a crop mode. In 7.1.1 it fails only when `aspectRatio` is combined with a `transformation` that has settings in it (for example `effect`, `quality`, or `width`/`height` with `crop`).
+- ✅ Solution: remove `aspectRatio` (or the `transformation`) if it isn't needed, or also set a crop mode such as `cropMode="fill"`, which crops the video to that ratio and loads the poster on both versions. `cropMode` isn't in the TypeScript types in 7.1.1, so it needs a cast.
 
 ### Custom poster from the Video Player Studio isn't shown
 - ✅ Checks: v7 shows Studio posters automatically; v6 (Video Player v1.x) doesn't. A `poster` prop set in code takes precedence.
