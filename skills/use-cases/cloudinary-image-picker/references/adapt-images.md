@@ -12,25 +12,28 @@ curl -s -X POST "https://api.cloudinary.com/v2/generate/$CLOUDINARY_CLOUD_NAME/i
     "prompt": "Keep the people and composition of [1], change the season to autumn with orange leaves and warm light",
     "reference_images": [{ "source_type": "managed_asset", "asset_id": "<ASSET_ID>" }],
     "model": { "mode": "auto", "preference": "<PREFERENCE>" },
-    "target": { "target_type": "managed_asset", "public_id": "<SITE_NAME>/<SLOT_ID>" }
+    "target": { "target_type": "managed_asset", "public_id": "<NEW_PUBLIC_ID>" }
   }'
 ```
+
+Set `<NEW_PUBLIC_ID>` to a public ID that doesn't exist yet, following the **New public IDs** rules in SKILL.md step 7, and record the `asset_id` the response returns.
 
 Then:
 
 1. **Check the result**: open the transformation URL (the first request can take a while, since the edit runs then, and may return `423` with "Processing continued in the background": repeat the request until it returns `200`) or the `secure_url` of the saved `image_to_image` asset, and view it. Score it with the step 5 rubric. If it scores under 14, try a different fix or a clearer prompt, up to 2 attempts, then go to step 7.
-2. **Save the approved result as a new asset.** An `image_to_image` edit is already saved: delete each rejected attempt with `delete-asset` (or the Admin API) before retrying, then add the tags `ai-edited,image-picker` and the `alt` context. For an edit made with a transformation from the table, save the transformation URL as a new asset, but only once the URL returns `200` (saving it while it returns `423` fails with "423 Locked"), with `tags=ai-edited,image-picker`, the `alt` context, and `ai_generated=true`. Don't overwrite the original:
+2. **Save the approved result as a new asset.** An `image_to_image` edit is already saved: delete each rejected attempt by the `asset_id` you recorded for it, with `delete-asset` (or the Admin API), before retrying with a new public ID, then add the tags `ai-edited,image-picker` and the `alt` context. For an edit made with a transformation from the table, save the transformation URL as a new asset, but only once the URL returns `200` (saving it while it returns `423` fails with "423 Locked"), with `tags=ai-edited,image-picker`, the `alt` context, and `ai_generated=true`. Don't overwrite the original:
 
 ```bash
 curl -s -X POST "https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/image/upload" \
   -u "$CLOUDINARY_API_KEY:$CLOUDINARY_API_SECRET" \
   -F "file=<TRANSFORMATION_URL>" \
-  -F "public_id=<SITE_NAME>/<SLOT_ID>" \
+  -F "public_id=<NEW_PUBLIC_ID>" \
+  -F "overwrite=false" \
   -F "tags=ai-edited,image-picker" \
   -F "context=alt=<ALT_TEXT>" \
   -F "ai_generated=true"
 ```
 
-Without API credentials, use the `upload-asset` tool with the same parameters. Separate several `context` pairs with `|` (for example, `alt=<ALT_TEXT>|prompt=<PROMPT>`), and escape any `=` or `|` inside a value with a backslash.
+Without API credentials, use the `upload-asset` tool with the same parameters, including `overwrite: false`. If the response says the asset already exists, choose a new public ID instead of retrying. Separate several `context` pairs with `|` (for example, `alt=<ALT_TEXT>|prompt=<PROMPT>`), and escape any `=` or `|` inside a value with a backslash.
 
-Always save generative edits as assets like this, instead of leaving the generative transformation in the delivery URL. The responsive sizes in step 8 then resize one fixed image instead of re-running the edit for every width, and the image's AI provenance comes from the saved asset's `ai_generated` field. C2PA data depends on the account. On accounts with the C2PA flags enabled, Cloudinary adds a manifest to images delivered with generative transformations and preserves and extends an existing one when any other transformation is applied (resizing, cropping, format changes, overlays), so saving the transformation URL keeps the manifest in the new asset and its derivatives. On accounts without the flags, deliveries carry no C2PA data, and a manifest that a model embedded in a generated original isn't kept in any transformed delivery. Cloudinary doesn't add C2PA data to Image Generation output itself, and some models embed their own manifest in the original PNG. The `ai_generated` field is the provenance signal on every account.
+Always save generative edits as assets like this, instead of leaving the generative transformation in the delivery URL. The responsive sizes in step 8 then resize one fixed image instead of re-running the edit for every width, and the image's AI provenance comes from the saved asset's `ai_generated` field. C2PA data depends on the account. On accounts with the C2PA flags enabled, Cloudinary adds a manifest to images delivered with generative transformations and preserves and extends an existing one when any other transformation is applied (resizing, cropping, format changes, overlays), so saving the transformation URL keeps the manifest in the new asset and its derivatives. Cloudinary also signs every image that Image Generation (`text_to_image` and `image_to_image`) saves to the product environment (`target_type: managed_asset`) with a C2PA manifest that declares it AI-generated, on any account. If the model's output already carries a manifest of its own, Cloudinary keeps that one instead, and `temporary` previews aren't signed. On accounts without the flags, transformed deliveries carry no C2PA data, so a manifest in an original, including a generated image's, isn't kept in any transformed delivery. The `ai_generated` field is the provenance signal on every account.

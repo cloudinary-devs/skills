@@ -63,10 +63,10 @@ Logos, icons, and other brand marks are a special case: use the user's own files
 
 - **Access to the product environment**, in one of two ways (see **Which cloud** below for choosing between them):
   1. **Cloudinary MCP servers** (recommended when they reach the right cloud): the [Asset Management and Analysis MCP servers](https://cloudinary.com/documentation/cloudinary_llm_mcp.md?install_source=skillspack&referrer=image-picker-skill#mcp_servers) sign in with OAuth, so the user never shares an API secret with you. They cover search, Visual Search, upload, image generation and editing, and AI Vision. If they're connected, use their tools in place of the `curl` examples below, which show the parameters to pass. If they aren't, suggest the user installs them, or the Cloudinary [marketplace plugin](https://cloudinary.com/documentation/cloudinary_llm_mcp.md?install_source=skillspack&referrer=image-picker-skill#marketplace_plugins), which sets them up. Fall back to `curl` for any call no connected tool covers.
-  2. **API credentials**: `CLOUDINARY_URL` (`cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>`), or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. The `curl` examples in this skill use the separate variables: if only `CLOUDINARY_URL` is set, split it first (`CLOUDINARY_CLOUD_NAME="${CLOUDINARY_URL##*@}"`, and the part between `cloudinary://` and `@` is `<API_KEY>:<API_SECRET>`). Use API credentials when the user prefers not to use MCP or a call has no MCP tool. Never print the secret or put it in client-side code.
+  2. **API credentials**: `CLOUDINARY_URL` (`cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>`), or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. The `curl` examples in this skill use the separate variables: if only `CLOUDINARY_URL` is set, split it first (`CLOUDINARY_CLOUD_NAME="${CLOUDINARY_URL##*@}"`, and the part between `cloudinary://` and `@` is `<API_KEY>:<API_SECRET>`). Use API credentials when the user prefers not to use MCP or a call has no MCP tool. Handle them so the secret never reaches your output: load them into the environment of the same command that uses them (for example, `set -a; . ./.env; set +a; curl ...` in one call), never display or echo them, never open `.env` with a file-reading tool, never write them to another file, and don't use `curl -v`, `set -x`, or anything else that prints the request. Never put them in client-side code. If a secret does appear in your output or the chat, tell the user to rotate it.
 - **Which cloud**: before you search or write anything, work out which cloud you would use. Never assume it. Collect the candidates:
   - **MCP:** run one `search-assets` call with `max_results: 1` and read the cloud name from a result's `url` (`res.cloudinary.com/<cloud>/...`).
-  - **Credentials:** the cloud name in `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, both in the environment and in the project's `.env` or `.env.local` (agents don't load those files by themselves, so read them). Take only the cloud name (the part after `@`), and never print the key or secret. Use the full value only inside commands, loaded into variables.
+  - **Credentials:** the cloud name in `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, both in the environment and in the project's `.env` or `.env.local` (agents don't load those files by themselves). Read only the cloud name, with a command that outputs nothing else, for example `sed -nE 's/^CLOUDINARY_URL=.*@([A-Za-z0-9_-]+).*/\1/p' .env`. Don't read the rest of the file.
   - **The project:** cloud names in existing Cloudinary URLs or SDK config in the site's code. This is usually the strongest signal of the intended cloud.
 
   If there is one distinct cloud, use it. If there are several and they differ, ask the user which to use before you search, naming each cloud and where it came from. If MCP and credentials reach the same cloud, prefer MCP. If the user names a cloud, use that one, and use credentials if only they can reach it.
@@ -156,7 +156,7 @@ Pick the first method that works for the product environment and the user's scop
 | Method | Use when | Finds images by |
 |---|---|---|
 | A. Visual Search | A test call succeeds (Enterprise feature) | What they look like |
-| B. Browse the scope | The scope (folder, tag, or whole library) holds about 100 images or fewer | Your own viewing of every image |
+| B. Browse the scope | The scope (folder, tag, or whole library) is small enough to view, roughly 100 images or fewer with contact sheets, fewer if you can only view images one at a time | Your own viewing of every image |
 | C. Search API on tags and captions | The scope is larger, and assets have auto-tags or captions | Content keywords |
 | D. Search API on existing tags and names | None of the above | Whatever keywords the uploader added |
 
@@ -173,7 +173,7 @@ Then read [references/discovery-methods.md](references/discovery-methods.md) for
 
 ### 5. Score candidates and choose
 
-Read each candidate's `width`, `height`, `tags`, and `context` from the search results, and whether its AI-generated field is set: add `ai_generated=true` to a search expression to list the AI-generated assets in the scope (or request `provenance` with the results). Note which shortlisted candidates are AI-generated, since they need the AI label when the user wants disclosure. Then **look at the image itself**: fetch a small preview such as `https://res.cloudinary.com/<CLOUD_NAME>/image/upload/c_limit,w_600/f_jpg/q_auto/<PUBLIC_ID>` and view it. Never choose from the public ID, filename, or tags alone: they're often wrong or vague.
+Read each candidate's `width`, `height`, `tags`, and `context` from the search results, and whether its AI-generated field is set: request `"with_field": ["tags", "context", "provenance"]` in every Search API call (the field is only returned with `provenance`), or add `ai_generated=true` to a search expression to list the AI-generated assets in the scope. Note which shortlisted candidates are marked AI-generated, since they need the AI label when the user wants disclosure. The field is only ever `true` or absent: an absent field means the asset's AI status is unknown, not that it's confirmed not to be AI-generated. Then **look at the image itself**: fetch a small preview such as `https://res.cloudinary.com/<CLOUD_NAME>/image/upload/c_limit,w_600/f_jpg/q_auto/<PUBLIC_ID>` and view it. Never choose from the public ID, filename, or tags alone: they're often wrong or vague.
 
 Score every candidate against the slot:
 
@@ -189,7 +189,7 @@ Score every candidate against the slot:
 Maximum score: 20. Rules:
 
 - **Hard fails**: a 0 on subject match or resolution disqualifies the candidate, whatever its total.
-- **Accept** the highest scorer if it reaches **14 or more**.
+- **Accept** the highest scorer if it reaches **14 or more**. Break a tie on the higher subject match score, then resolution, then crop fit, and if it's still tied, the one that best matches the other images on the page.
 - **Don't reuse** one asset in two slots on the same page, unless the design intends it. A copy of the same image under another public ID (common in sample libraries) counts as reuse.
 - **Check crop fit** by comparing aspect ratios: a 4:3 source in a 21:9 hero loses most of its height. `g_auto` helps, but can't add pixels that aren't there.
 - **Third-party logos and brand names** on products (for example, a brand logo on sunglasses) score 0 on Clean for a store or brand site, because they misrepresent what's for sale.
@@ -236,7 +236,7 @@ Prompts inside a transformation URL must be URL-encoded (for example, spaces as 
 
 Rules for every edit, whichever fix you use:
 
-- Never overwrite the original asset. Save the approved result as a new asset, with `tags=ai-edited,image-picker` and `ai_generated=true`.
+- Never overwrite the original asset, or any other existing asset. Save the approved result as a new asset under a new public ID (see **New public IDs** below), with `tags=ai-edited,image-picker` and `ai_generated=true`.
 - View every result before you score it with the step 5 rubric: a generative edit can return an unusable image (blurred, smudged, or changed in the wrong place) with an HTTP 200. If it scores under 14, try a different fix or a clearer prompt, up to 2 attempts, then go to step 7. If the best attempt still has a visible flaw, say so in the report.
 - Always save generative edits as assets, instead of leaving a generative transformation in the delivery URL. The responsive sizes in step 8 then resize one fixed image instead of re-running the edit for every width, and the image's AI provenance comes from the saved asset's `ai_generated` field.
 
@@ -251,8 +251,14 @@ Rules for every generation:
 - **Check the budget first, and stay inside the user's limit.** Every call uses Image Generation quota, and a free plan runs out after a handful of images. Read the remaining quota before the first call, and stop and ask instead of choosing for yourself if the estimated cost of the unfilled slots is more than the remaining quota or the user's limit. Read `limits.addons_quota` after each call, generate the slots that matter most first, and tell the user which slots you'll leave as library near-misses before you spend the budget on the rest.
 - **Request `2K` at most**, and upscale wider slots instead of generating `4K`.
 - **Make matching sets** (product cards, a gallery) with `image_to_image` from one reference image, not separate text prompts.
-- **Generate straight to a hosted asset** (`target_type: managed_asset`), so what you check is exactly what you keep. View it, score it with the step 5 rubric, and delete each rejected attempt with `delete-asset` before retrying, up to 3 attempts per slot.
+- **Generate straight to a hosted asset** (`target_type: managed_asset`) under a new public ID for every attempt, so what you check is exactly what you keep. View it, score it with the step 5 rubric, and delete each rejected attempt before retrying, up to 3 attempts per slot.
 - **Confirm `ai_generated` is set** on the saved asset. If it isn't, add the step 8 AI label unconditionally, and say in the report that the asset isn't marked as AI-generated.
+
+**New public IDs, and deleting only what you created.** These rules apply to every asset you create in steps 6 and 7:
+
+- Give each saved asset, including each attempt, a public ID that doesn't exist yet: `<SITE_NAME>/<SLOT_ID>-<YYYYMMDD>-<N>`, where `N` counts attempts. Use only lowercase letters, digits, hyphens, and underscores in each part, with `/` between folders. Check the ID is free before you use it (a Search API call with `public_id="<PUBLIC_ID>"` returns `total_count: 0`), and if it's taken, increase `N`.
+- Never reuse an existing public ID unless the user explicitly asks you to replace that asset. Pass `overwrite=false` on every upload. If an upload reports that the asset already exists, choose a new ID; don't retry with the same one.
+- Record the `asset_id` and public ID of every asset you create in this run. Delete only those, by `asset_id`, and never delete by public ID alone or delete an asset you didn't create in this run.
 
 Read [references/generate-images.md](references/generate-images.md) before you generate: it has the budget rules, the prompt checklist, the `curl` and MCP calls, and the verification steps.
 
@@ -272,7 +278,7 @@ Example for a 1440x600 hero: `https://res.cloudinary.com/<CLOUD_NAME>/image/uplo
 
 Write meaningful `alt` text for every image, based on what the image actually shows and why it's on the page. Use an empty `alt=""` only for purely decorative images.
 
-When replacing an existing image, change only the image source, size, and `alt`, plus the `<picture>` wrapper or CSS `aspect-ratio` when a slot needs one to keep its crop. Keep the surrounding markup, classes, and loading behavior, and add `width` and `height` attributes only if the original markup had them.
+When replacing an existing image, keep changes to what the images need: the image source, size, and `alt`, plus any `<picture>` wrapper, CSS (such as `aspect-ratio` or `display: block` on the wrapper), preload links, or layout change a slot needs to keep its crop. Keep the surrounding markup, classes, and loading behavior otherwise, add `width` and `height` attributes only if the original markup had them, and list any CSS or layout changes in the report.
 
 ### 9. Self-check the rendered page
 
@@ -280,7 +286,7 @@ Before handing back, open the page and check it, using a browser tool if you hav
 
 Check the page as a visitor sees it, with all its styles, scripts, and fonts loaded. Use the project's dev server if it has one. For a static site, serve the folder over local HTTP (for example, `python3 -m http.server`) rather than opening the file directly: some browser tools load a `file://` page without its stylesheet, which hides crop and overlay problems. If the page renders unstyled, fix that before checking anything else. Take a screenshot at desktop width and one at phone width.
 
-- [ ] Every delivery URL returns HTTP 200 and an image, not an error placeholder
+- [ ] Every delivery URL returns HTTP 200 and an image, not an error placeholder. If URLs with the conditional AI label fail while the same URLs without it work, deliver the label unconditionally on the images you know are AI-generated, and leave it off the rest. If every new URL fails, the product environment may have strict transformations on (new derived images need signed URLs): tell the user instead of working around it
 - [ ] Each image shows what its slot needs, at the size it's displayed. Measure it: compare each `<img>`'s `clientWidth` and `clientHeight` with its `naturalWidth` and `naturalHeight`. The ratios should match. Read the delivered width from the file at `currentSrc`: with a `w`-descriptor `srcset`, `naturalWidth` is already divided by the pixel ratio. The delivered width should be about the displayed width times the pixel ratio. Padding and `box-sizing` often make the displayed width differ from the CSS value
 - [ ] No key subject is cropped badly (cut-off heads, products cut in half), at desktop or phone width
 - [ ] Overlay text is readable over the image
@@ -300,7 +306,7 @@ End with a short table, one row per slot:
 | `menu-banner` | Adapted | `bakery-site/menu-banner` | 16/20 | Library photo was 4:3; extended to 21:9 with generative fill |
 | `about-team` | Generated | `bakery-site/about-team` | 15/20 | No team photos in the library; generated a matching portrait |
 
-Also list the discovery method you used, any slots you flagged, any images you edited or generated and saved (with their public IDs and the original asset for edits), the Image Generation quota used and remaining, which images carry an AI label (and which label version), which chosen library images are AI-generated, and anything the user should review, such as generated images of people presented as real staff or customers.
+Also list the discovery method you used, any slots you flagged, any images you edited or generated and saved (with their public IDs and the original asset for edits), the Image Generation quota used and remaining, which images carry an AI label (and which label version), which chosen library images are marked AI-generated (say "not marked as AI-generated" for the rest, never "not AI-generated"), and anything the user should review, such as generated images of people presented as real staff or customers.
 
 ## Common Mistakes
 
@@ -319,6 +325,7 @@ Also list the discovery method you used, any slots you flagged, any images you e
 - Delivering one wide crop to a slot whose aspect ratio changes on phones, so CSS center-cropping cuts out the subject
 - Using the same image twice on one page
 - Generating before searching, or leaving rejected generation attempts in the product environment instead of deleting them
+- Saving to a fixed or predictable public ID that may already exist, or deleting an asset by public ID without checking that this run created it
 - Generating a matching set (product cards, gallery) with separate text prompts, so the images don't match and cost more, instead of using one image as the `image_to_image` reference
 - Putting API credentials in client-side code
 - Asking about AI disclosure only when generating, so AI-generated images that are already in the library are shown without the label the user wanted

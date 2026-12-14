@@ -19,6 +19,8 @@ const res = await cloudinary.api.visual_search({ text: 'autumn leaves forest pat
 Results come back ordered by relevance. Then:
 
 - **Apply the user's scope yourself.** Visual search takes only `text`, `image_url`, or `image_asset_id`, so filter the results on `tags`, `asset_folder`, or other returned fields after the call. Keep only `resource_type: image` and `access_mode: public`.
+- **Look up each shortlisted candidate.** If the visual search results don't include a field you need (the scope fields, `width` and `height`, or `provenance`), fetch the asset by its `asset_id` (`get-asset-details`, or a Search API call with `asset_id=<ASSET_ID>` and `with_field` set) before you accept it.
+- **If the filter removes every candidate**, even after paging, fall back to method B or C within the user's scope.
 - **Page with `next_cursor`** if fewer than 5 candidates survive the filter, up to 3 pages per query.
 - **Search by example** once you've found one good match: pass its `asset_id` as `image_asset_id` to find visually similar images. This keeps a page consistent, for example, all product cards with the same background style.
 
@@ -30,7 +32,7 @@ When the scope is small, list it once with the [Search API](https://cloudinary.c
 curl -s -X POST "https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/resources/search" \
   -u "$CLOUDINARY_API_KEY:$CLOUDINARY_API_SECRET" \
   -H "Content-Type: application/json" \
-  -d '{"expression": "resource_type:image AND tags:CC0", "max_results": 100, "with_field": ["tags", "context"]}'
+  -d '{"expression": "resource_type:image AND tags:CC0", "max_results": 100, "with_field": ["tags", "context", "provenance"]}'
 ```
 
 - Drop images that are too small for every slot (`width` and `height` below the smallest slot's display size) before viewing.
@@ -41,7 +43,7 @@ curl -s -X POST "https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/resource
 
 ## C. Search API on tags and captions
 
-Turn each query variant into keywords: the main subject, setting, and season (`autumn`, `forest`, `path`). Search with tokenized, prefix matching on tags and captions, combined with the user's scope:
+Turn each query variant into keywords: the main subject, setting, and season (`autumn`, `forest`, `path`). Search with tokenized, prefix matching on tags and captions, combined with the user's scope, and request `"with_field": ["tags", "context", "provenance"]`:
 
 ```
 resource_type:image AND tags:CC0 AND (tags:autumn* OR context.caption:autumn* OR tags:forest*)

@@ -69,7 +69,7 @@ for n in white_transparent black_transparent white black; do
 done
 ```
 
-Don't set `ai_generated` on the labels themselves.
+Check each upload response: if a label didn't upload (for example, because the source URL no longer works), tell the user instead of delivering a URL that points to a missing label. These are the same label images the Cloudinary documentation uses. Don't set `ai_generated` on the labels themselves.
 
 **2. Choose a label for each crop.** View the bottom-right corner of each delivered crop: the label sits on the crop, not the original, and each breakpoint crop has a different corner. Judge the corner's brightness and how busy it is, and pick from the table. When in doubt, choose a solid label: readability matters more than subtlety. The labels don't need to match each other across a page.
 
@@ -85,4 +85,4 @@ c_fill,g_auto,h_600,w_1440/if_ctx:!cld_ai_generated!_eq_!true!/l_ai-labels:LABEL
 - Make sure the four `ai-labels/*` assets exist whenever disclosure is on and any chosen image might be AI-generated, even if you generate nothing yourself. Uploading them is a write, so it needs the user's permission.
 - For an AI-generated asset that isn't marked with `ai_generated=true` (for example, one saved by another tool), drop the `if_ctx` and `if_end` components and add the overlay unconditionally.
 - Add the overlay to every URL for the slot: each `srcset` width, each `<source>` crop, and CSS `background-image` URLs.
-- Add the disclosure to the alt text too, so screen reader users get it: for example, "AI-generated image: two hikers on an autumn trail".
+- Alt text should describe what the image shows and why it's there. Whether it also mentions AI depends on the site's accessibility and disclosure requirements, so follow those, and ask the user if you don't know them. If it does, name the exact provenance: "AI-generated image: two hikers on an autumn trail" for a generated image, or "AI-edited image: ..." for an edited one.

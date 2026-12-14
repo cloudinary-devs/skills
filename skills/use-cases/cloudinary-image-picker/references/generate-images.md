@@ -4,7 +4,7 @@ Read this in step 7 before you generate anything. It covers the quota budget, ma
 
 ## Check the generation budget
 
-**Before the first generation**, read the remaining quota. With API credentials, call the Admin API `usage` endpoint (`GET https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/usage`): its `image_generation` object has `usage` (units used) and `limit`, so the remaining quota is `limit - usage`. With MCP, `get-usage-details` returns the same `image_generation` object. If neither reports it, make the first call a cheap one (`1K`) and re-plan from `limits.addons_quota` in its response. Then estimate the cost of the unfilled slots (see the unit costs below), and compare it with the remaining quota and with the user's generation limit from step 2. If the estimate is higher than either, **stop and ask** the user how to proceed (raise the limit, generate fewer slots, or leave some as library near-misses) instead of choosing for them.
+**Before the first generation**, read the remaining quota. With API credentials, call the Admin API `usage` endpoint (`GET https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/usage`): its `image_generation` object has `usage` (units used) and `limit`, so the remaining quota is `limit - usage`. With MCP, `get-usage-details` returns the same `image_generation` object. If neither reports it, don't spend quota to find out: ask the user whether you may make one cheap `1K` generation to read `limits.addons_quota` from its response (it uses quota), or stop until they tell you the remaining quota. Then estimate the cost of the unfilled slots (see the unit costs below), and compare it with the remaining quota and with the user's generation limit from step 2. If the estimate is higher than either, **stop and ask** the user how to proceed (raise the limit, generate fewer slots, or leave some as library near-misses) instead of choosing for them.
 
 Every `text_to_image` and `image_to_image` call uses Image Generation quota, and a free plan's allotment runs out after a handful of images. Every response reports the quota in `limits.addons_quota` (`used_by_request`, `remaining`, `limit`).
 
@@ -44,11 +44,11 @@ curl -s -X POST "https://api.cloudinary.com/v2/generate/$CLOUDINARY_CLOUD_NAME/t
     "prompt": "<PROMPT>",
     "model": { "mode": "auto", "preference": "<PREFERENCE>" },
     "image_size": { "aspect_ratio": "16:9", "resolution": "2K" },
-    "target": { "target_type": "managed_asset", "public_id": "<SITE_NAME>/<SLOT_ID>" }
+    "target": { "target_type": "managed_asset", "public_id": "<NEW_PUBLIC_ID>" }
   }'
 ```
 
-Without API credentials, call `generate-image` (or `generate-image-from-images`) with the same `target`.
+Without API credentials, call `generate-image` (or `generate-image-from-images`) with the same `target`. Set `<NEW_PUBLIC_ID>` to a public ID that doesn't exist yet, following the **New public IDs** rules in SKILL.md step 7, use a new one for every attempt, and record the `asset_id` the response returns.
 
 Set `<PREFERENCE>` to the answer from step 2 (`quality`, `economy`, or `balanced`, with `_fast` added if speed matters). If the user didn't answer, use `balanced`. Use `economy` if the quota can't cover every slot, since it picks the cheaper models. Check `data.assets[].model` in the response to see which model was chosen.
 
@@ -57,10 +57,10 @@ Set `<PREFERENCE>` to the answer from step 2 (`quality`, `economy`, or `balanced
 - For text-heavy or vector needs, `mode: auto` picks a suitable model. Only pin a `model.id` if the user asks.
 - If an existing image is close to what you need, adapt it in step 6 instead of generating from scratch.
 
-**Verify the result** by viewing `data.assets[0].storage.secure_url`. Score it with the step 5 rubric. If it scores under 14, delete that attempt with `delete-asset` (or the Admin API), rewrite the prompt to fix what's wrong (name the specific problem, for example "the subject is centered, move it to the right third") and try again. Stop after 3 attempts per slot, keep the best result, and flag the slot in the report. Delete every rejected attempt, so only the approved image is left in the library.
+**Verify the result** by viewing `data.assets[0].storage.secure_url`. Score it with the step 5 rubric. If it scores under 14, delete that attempt by its recorded `asset_id` with `delete-asset` (or the Admin API), rewrite the prompt to fix what's wrong (name the specific problem, for example "the subject is centered, move it to the right third") and try again. Stop after 3 attempts per slot, keep the best result, and flag the slot in the report. Delete every rejected attempt you created, so only the approved image is left in the library. Never delete an asset this run didn't create.
 
 **Then add the tags and context** (`ai-generated,image-picker`, plus the `alt` and `prompt`) with `manage-asset-tags` and `manage-asset-context`, or the Admin API.
 
 **Check the AI-generated field.** Image Generation sets [`ai_generated`](https://cloudinary.com/documentation/content_provenance_and_authenticity.md?install_source=skillspack&referrer=image-picker-skill#provenance_and_ai_fields) on every image it saves to the product environment, on any account, whether or not the user wants a visible label. Search and the conditional AI label in step 8 rely on it. Search can lag by a minute or so after a new asset or a tag change, so if the check finds nothing, wait and repeat it (or read the asset's `provenance` field with `get-asset-details`) before you decide the field isn't set. Confirm it with `search-assets` and the expression `ai_generated=true AND public_id="<PUBLIC_ID>"`. If it isn't set, add the step 8 AI label unconditionally, and say in the report that the asset isn't marked as AI-generated.
 
-When you save anything else that is AI-generated or AI-edited by uploading it (such as a generative transformation URL, as in step 6), pass `ai_generated=true` (the `ai_generated` parameter of the `upload-asset` and `sign-upload` tools, or `-F "ai_generated=true"` with the Upload API). Only set it on images that really are AI-generated or AI-edited: once `true`, it's permanent, even if you upload over the same public ID, and it can't be added to an asset after upload.
+When you save anything else that is AI-generated or AI-edited by uploading it (such as a generative transformation URL, as in step 6), pass `ai_generated=true` (the `ai_generated` parameter of the `upload-asset` and `sign-upload` tools, or `-F "ai_generated=true"` with the Upload API). Only set it on images that really are AI-generated or AI-edited: once `true`, it's permanent, even if you upload over the same public ID, and it can't be added to an asset after upload. The same field has different names: `ai_generated` as the upload parameter and in search expressions, `provenance.ai_generated` in search results, and `cld_ai_generated` in conditional transformations such as the AI label.
