@@ -1,6 +1,6 @@
 # Generating images
 
-Read this in step 7 before you generate anything (step 2 already has the short version of the quota check). It covers the quota budget, matching sets from one reference, writing the prompt, generating straight to a hosted asset, verifying and retrying, and checking that the `ai_generated` field is set.
+Read this when SKILL.md points here, and always in step 7 before you generate anything (step 2 has the short version of the quota check). It covers the quota budget, matching sets from one reference, writing the prompt, generating straight to a hosted asset, verifying and retrying, and checking that the `ai_generated` field is set.
 
 ## Check the generation budget
 

@@ -1,6 +1,6 @@
 # Responsive crops and the visible AI label
 
-Read this in step 8 when a slot's aspect ratio changes at a breakpoint or with the viewport width (the `<picture>` pattern), or when the user wants a visible "AI" label on AI-generated and AI-edited images, including ones that were already in the library.
+Read this when SKILL.md points here, for example in step 1 to record a slot whose ratio changes, and in step 8 when a slot's aspect ratio changes at a breakpoint or with the viewport width (the `<picture>` pattern), or when the user wants a visible "AI" label on AI-generated and AI-edited images, including ones that were already in the library.
 
 **When a slot's aspect ratio changes at a breakpoint**, deliver a separate crop for each ratio. Don't rely on one wide image plus CSS `object-fit: cover`: the browser crops from the center and can cut the subject out entirely. Use `<picture>` with a `<source>` per breakpoint, each with its own `c_fill,g_auto` crop, so Cloudinary keeps the subject in frame at every ratio:
 
