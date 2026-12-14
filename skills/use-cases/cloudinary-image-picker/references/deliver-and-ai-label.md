@@ -36,7 +36,7 @@ With a `w`-descriptor `srcset`, the label's size on screen is its share of the c
 
 If the box is small (under about 150 CSS pixels wide, such as a card squeezed into a narrow grid column), make the label no more than a third of the box width, so it doesn't cover the image, and say in the report that the label is small there.
 
-Check the result at 3 or more widths, including ones between breakpoints: compare each `<img>`'s `clientWidth / clientHeight` with the ratio of the delivered image, which you read from the width and height of the file at `currentSrc`. If they differ by more than about 2%, the browser is cropping it again.
+Check the result at 3 or more widths, including ones between breakpoints: compare each `<img>`'s `clientWidth / clientHeight` with the ratio of the delivered image, which you read from the width and height of the file at `currentSrc`. At a width a crop was chosen for (each band's reference width), they should match within about 2%: if not, the browser is cropping it again, so fix it. Between those widths, a width-band slot can differ by more (see option 2): there, check instead that the subject and the label are fully visible, and don't spend a fix round on the ratio alone.
 
 Two practical notes:
 
