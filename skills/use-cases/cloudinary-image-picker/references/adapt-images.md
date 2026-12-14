@@ -12,11 +12,12 @@ curl -s -X POST "https://api.cloudinary.com/v2/generate/$CLOUDINARY_CLOUD_NAME/i
     "prompt": "Keep the people and composition of [1], change the season to autumn with orange leaves and warm light",
     "reference_images": [{ "source_type": "managed_asset", "asset_id": "<ASSET_ID>" }],
     "model": { "mode": "auto", "preference": "<PREFERENCE>" },
+    "image_size": { "aspect_ratio": "4:3", "resolution": "1K" },
     "target": { "target_type": "managed_asset", "public_id": "<NEW_PUBLIC_ID>" }
   }'
 ```
 
-Set `<NEW_PUBLIC_ID>` to a public ID that doesn't exist yet, following the **New public IDs** rules in SKILL.md step 7, and record the `asset_id` the response returns.
+Set `image_size` to the slot's ratio and the resolution it needs, as for `text_to_image` (see the step 7 reference). Without it, the output follows the reference image's ratio. Set `<NEW_PUBLIC_ID>` to a public ID that doesn't exist yet, following the **New public IDs** rules in SKILL.md step 7, and record the `asset_id` the response returns.
 
 Then:
 
