@@ -19,7 +19,7 @@ const res = await cloudinary.api.visual_search({ text: 'autumn leaves forest pat
 Results come back ordered by relevance. Then:
 
 - **Apply the user's scope yourself.** Visual search takes only `text`, `image_url`, or `image_asset_id`, so filter the results on `tags`, `asset_folder`, or other returned fields after the call. Keep only `resource_type: image` and `access_mode: public`.
-- **Look up each shortlisted candidate.** If the visual search results don't include a field you need (the scope fields, `width` and `height`, or `provenance`), fetch the asset by its `asset_id` (`get-asset-details`, or a Search API call with `asset_id=<ASSET_ID>` and `with_field` set) before you accept it.
+- **Look up each shortlisted candidate.** If the visual search results don't include a field you need (the scope fields, `width` and `height`, or `provenance`), fetch the asset by its `asset_id` before you accept it: a Search API or `search-assets` call with the expression `asset_id=<ASSET_ID>` and `"with_field": ["tags", "context", "provenance"]` returns everything, while `get-asset-details` doesn't return `provenance`.
 - **If the filter removes every candidate**, even after paging, fall back to method B or C within the user's scope.
 - **Page with `next_cursor`** if fewer than 5 candidates survive the filter, up to 3 pages per query.
 - **Search by example** once you've found one good match: pass its `asset_id` as `image_asset_id` to find visually similar images. This keeps a page consistent, for example, all product cards with the same background style.
