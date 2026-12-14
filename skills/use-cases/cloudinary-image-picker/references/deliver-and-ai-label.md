@@ -28,7 +28,7 @@ Fix it with one of these, in this order of preference:
 
 1. **Give the slot a fixed ratio in CSS** (`aspect-ratio: 12 / 5` instead of a fixed height), so the box and the crop match at every width above the breakpoint. This is a design change: the slot now gets shorter as the page narrows (a 12:5 hero is 417 pixels tall at 1000 pixels wide, not 600), and a phone ratio such as 4:5 can make it taller than before (900 pixels at 720 wide, not 480). Tell the user, and prefer option 2 when they want the original heights.
 2. **Add a `<source>` per width band**, each with `media="(min-width: Npx) and (max-width: Mpx)"`, a crop whose ratio matches the box at that width (for example, `c_fill,g_auto,w_1000,h_600`), and its own label size. A `srcset` with `w` descriptors can't do this: every candidate in one `srcset` must have the same ratio. A band's crop matches the box exactly only at the width you chose it for. Between those widths the box and the crop can differ by up to about 15%, and `object-fit: cover` trims the difference. Use narrower bands, or option 1, when that matters, and check the widths in between.
-3. **Give up the corner label's position** only if neither is possible: set `object-position: right bottom` so the bottom-right corner stays visible, and check that the subject isn't cut off.
+3. **Pin the corner with `object-position: right bottom`**, so the bottom-right corner (and the label) stays visible whatever `object-fit: cover` trims. Use it on its own only if neither option above is possible. It also combines well with option 2, to keep the label in view at widths between bands. Either way, check that the subject isn't cut off.
 
 Deliver each crop at about the width it's displayed (1x and 2x of that width), not at the largest width scaled down. A 1100-pixel crop shown 327 pixels wide shrinks its label to about 19 CSS pixels, which is unreadable. Size the label for each crop (see step 3 of the label section below).
 
@@ -56,7 +56,7 @@ If the user wants AI disclosure (step 2), add an "AI" label in the bottom-right 
 | `ai-labels/LABEL_AI_white` | Solid white circle, black "AI" | A busy or mid-tone corner that's darker overall |
 | `ai-labels/LABEL_AI_black` | Solid black circle, white "AI" | A busy or mid-tone corner that's lighter overall |
 
-Check for each label with the Admin API (`GET /resources/image/upload/ai-labels/<NAME>`). Upload any that are missing, from Cloudinary's copies, keeping the same names:
+Check for each label: with MCP, one `search-assets` call with `public_id:ai-labels/*`, and with API credentials, the Admin API (`GET /resources/image/upload/ai-labels/<NAME>`). Upload any that are missing, from Cloudinary's copies, keeping the same names:
 
 ```bash
 for n in white_transparent black_transparent white black; do
