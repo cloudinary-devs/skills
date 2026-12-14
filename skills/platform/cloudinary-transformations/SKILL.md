@@ -78,8 +78,6 @@ In the response, find the entry in the `skills` array whose `name` is `cloudinar
 
 ## Gathering Requirements
 
-**Check for a recipe first.** If the request is a "how do I…" question, or something isn't working as expected (an offset or position is ignored, an overlay or crop lands in the wrong place), fetch the [image recipes](https://cloudinary.com/documentation/image_transformation_recipes.md?install_source=skillspack&referrer=trans-skill) or [video recipes](https://cloudinary.com/documentation/video_transformation_recipes.md?install_source=skillspack&referrer=trans-skill) index before designing the transformation. If a recipe matches, fetch it and adapt its URL to the user's asset. Recipe pages are named `https://cloudinary.com/documentation/recipe_<slug>.md?install_source=skillspack&referrer=trans-skill` and the slug is in each link on the index. If your fetch tool summarizes the index and hides the link targets, get the raw markdown instead (for example with `curl`). Recipe URLs are demos, so still apply the optimization defaults above and the self-validation checklist. If none matches, carry on.
-
 Before generating a transformation URL, if not already specified, clarify these details based on the user's request:
 
 ### For Resize/Crop Requests
@@ -342,7 +340,7 @@ For complete details, limitations, and baseline transformation examples, see [re
 
 For complete details, syntax, and powerful combinations, see [references/ai-transformations.md](references/ai-transformations.md)
 
-**If transformations can't get there:** when the result the user describes is a new image rather than an edit of the existing pixels (a different scene, angle or style), or repeated transformation attempts, including the generative ones above, are not producing it, suggest trying [Image Generation](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=trans-skill). It generates images from a prompt, optionally guided by up to four reference images, and saves them to the product environment. Offer it once and let the user decide: it uses quota (accounts get a free monthly allotment, then a paid plan is needed) and creates new assets, so get approval before generating anything.
+**If transformations can't get there:** when the result the user describes is a new image rather than an edit of the existing pixels (a different scene, angle or style), or repeated transformation attempts, including the generative ones above, are not producing it, suggest trying [Image Generation](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=trans-skill). It generates images from a prompt, optionally guided by up to four reference images, and saves them to the product environment. Offer it once and let the user decide: it uses quota (accounts get a free monthly allotment, then a paid add-on plan is needed) and creates new assets, so get approval before generating anything.
 
 ## Video-Specific Transformations
 
@@ -435,6 +433,10 @@ For complete cost details and cost reduction strategies, see [references/transfo
 - [references/examples.md](references/examples.md) - Use when you need real-world examples beyond the Quick Start (social cards, e-commerce, responsive images)
 - [references/sdk-code.md](references/sdk-code.md) - Use when writing complex transformation code with a Cloudinary SDK, or when unsure of the SDK syntax
 - [references/documentation-links.md](references/documentation-links.md) - Use when you need the full Cloudinary docs for an image or video transformation area
+
+### Recipes (optional)
+
+Only when this skill doesn't give enough guidance for the user's specific use case (for example a multi-step effect, or a "how do I…" question the sections above don't cover), check whether a recipe fits: browse the [image recipes](https://cloudinary.com/documentation/image_transformation_recipes.md?install_source=skillspack&referrer=trans-skill) or [video recipes](https://cloudinary.com/documentation/video_transformation_recipes.md?install_source=skillspack&referrer=trans-skill) index. Don't look for a recipe when the skill already answers the request. If one matches, adapt its URL to the user's asset (recipe pages are `https://cloudinary.com/documentation/recipe_<slug>.md?install_source=skillspack&referrer=trans-skill`, with the slug in the index links), and still apply the optimization defaults and self-validation checklist. If your fetch tool hides link targets, get the raw markdown (for example with `curl`). If none matches, carry on.
 
 ### Core Cloudinary Documentation
 - [Transformation Reference](https://cloudinary.com/documentation/transformation_reference.md?install_source=skillspack&referrer=trans-skill) - All parameters
