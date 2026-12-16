@@ -1,6 +1,6 @@
 ---
 name: cloudinary-image-picker
-description: "End-to-end recipe for choosing the right images for a website or page from a Cloudinary product environment, and generating new ones when nothing fits. Use when building a site or page that needs photos or hero, banner, or card imagery, when filling empty or placeholder image slots (grey boxes, placehold.co, lorem picsum) with real photos, when replacing or refreshing existing site images (for example, a seasonal hero banner), or when the user asks to find, pick, match, or generate one or more images for their site from Cloudinary. Not for uploading, delivery URL or transformation syntax, video, or framework SDK integration: use the other Cloudinary skills."
+description: "Picks illustrative images (hero banners, article headers, backgrounds, mood imagery) from the assets already in a Cloudinary product environment, for slots where any good image that suits the surrounding content will do. Typical fits are blogs, recipe and article sites, and proof-of-concept builds. Use when such a page has empty or placeholder image slots (grey boxes, placehold.co, lorem picsum) or images to refresh and the user wants them filled from their Cloudinary library, or when the user asks to find or match images in their Cloudinary account. AI generation and editing are optional, and only done when the user explicitly asks. Not for slots that must show something real or specific (products, real people, places, brand assets), or for e-commerce, travel, or other sites selling a product or service (use cloudinary-storefront for product pages). Not for uploading, delivery URL or transformation syntax, video, or framework SDK integration: use the other Cloudinary skills."
 license: MIT
 metadata:
   author: cloudinary
@@ -48,14 +48,31 @@ In the response, find the entry in the `skills` array whose `name` is `cloudinar
 - The fetch fails: carry on without retrying.
 <!-- version-check:end -->
 
-Picks the best image for every image slot on a website from the assets in a Cloudinary product environment. It reads the page to understand what each slot needs, finds candidates with the best search method the product environment supports, looks at and scores them, adapts near-misses with generative AI edits, and generates a new image with the Image Generation API when no existing asset is close enough. Every chosen or generated image is delivered with transformations sized for its slot, then checked on the rendered page before handing back to the user.
+Picks the best image for each image slot on a content-style website from the assets already in a Cloudinary product environment. It reads the page to understand what each slot needs, finds candidates with the best search method the product environment supports, looks at and scores them, and shows the user its picks before changing the site. Only if the user explicitly opts in, it can also adapt near-misses with generative AI edits and generate a new image with the Image Generation API when nothing in the library is close enough. Every chosen image is delivered with transformations sized for its slot, then checked on the rendered page before handing back to the user.
 
 ## When to Use
 
-- The user asks you to build a website or page, and the design includes images (hero banners, product cards, team photos, blog headers, backgrounds)
-- An existing site has empty image slots, placeholder images (for example, `placehold.co`, `picsum.photos`, `via.placeholder.com`, gray boxes), or broken image links
-- The user wants to replace or refresh existing images, for example, swapping a summer hero banner for an autumn one
-- The user asks to find, match, or generate images for their site from their Cloudinary media library
+This skill is for **illustrative images**: images that set a mood or illustrate the text around them, where many different images would do. Use it when:
+
+- A page needs illustrative imagery (hero banners, article or blog headers, section backgrounds, mood imagery) and the user wants it to come from their Cloudinary library. Blogs, recipe sites, casual news or article sites, and early proof-of-concept builds are typical fits, but the test is the slot, not the site type.
+- An existing page has empty image slots, placeholder images (for example, `placehold.co`, `picsum.photos`, `via.placeholder.com`, gray boxes), or broken image links, and the user wants them filled from Cloudinary
+- The user wants to refresh illustrative images, for example, swapping a summer hero banner for an autumn one
+- The user asks to find or match images for their site in their Cloudinary media library, for example "do I have an image like this in my account?"
+
+## When Not to Use
+
+Don't use this skill for **representational images**: images that must show one specific thing, where the wrong image would mislead or fail the user. Tell the user why, and stop or hand over, when:
+
+- **The slot shows something real that is offered or listed.** For example: a product, property, vehicle, dish, hotel room, venue, or the work in a portfolio. When most slots are like this, the site is not a fit (e-commerce, travel, real estate, bookings). Use cloudinary-storefront for product pages.
+- **The slot shows real people**, such as staff, team and "About" pages, customers and testimonials, professional directories, or the members of a school, club or community. Ask the user for the real photos.
+- **Accuracy or compliance matters.** For example: healthcare, finance or insurance claims, how-to and educational images that must show the correct step or specimen, news photos of a real event, product reviews, images of children, sponsor logos, or sites with a strict approved-image library or brand guidelines. A generic image could mislead or break a rule.
+- A slot must show one specific thing that isn't covered above (a named place, an event, a brand asset). Ask the user for the file, or for their choice.
+- The user only asked to upload, transform, or display an image they already named
+- The user hasn't mentioned Cloudinary and the project has no Cloudinary config: a placeholder fix alone is not a reason to start this skill
+
+The first four apply per slot, even on a site that otherwise fits: a recipe site's author photo is out, but its recipe headers are in.
+
+To decide, ask of each slot: "Would any good image that suits the text do here?" If yes, it's a fit. If no, or you aren't sure, ask the user before you start.
 
 Logos, icons, and other brand marks are a special case: use the user's own files for them, exactly as they are (see "Brand images" in step 2). For transformation syntax details, use cloudinary-transformations. For anything outside this skill's scope, use cloudinary-docs.
 
@@ -93,7 +110,7 @@ Copy this checklist and track progress:
 - [ ] 5. Score candidates and choose
 - [ ] 6. Adapt near-miss images
 - [ ] 7. Generate images for unfilled slots
-- [ ] 8. Deliver with slot-sized transformations
+- [ ] 8. Show the picks, then deliver with slot-sized transformations
 - [ ] 9. Self-check the rendered page
 - [ ] 10. Report to the user
 ```
@@ -119,18 +136,18 @@ Read the copy closely and connect the dots. A section titled "Fresh from our kit
 
 ### 2. Confirm scope and permissions with the user
 
-Ask one short, batched question before you search. Skip a scope or style question when the user already answered it, but **always ask for write permission** unless the user already gave it: editing and generating create new assets in their product environment and use add-on quota, and without explicit permission your agent's safety checks may block the upload at the end of the run, after the quota is already spent.
+Ask one short, batched question before you search. Skip a scope or style question when the user already answered it, but **always ask whether they want AI editing and generation** (the write permission question below) unless they already answered it. This is the user's choice, and the answer is no until they say yes: editing and generating create new assets in their product environment and use add-on quota, and without explicit permission your agent's safety checks may block the upload at the end of the run, after the quota is already spent. Ask it up front, not after the search, so the user decides before anything is spent and you know which steps to run.
 
 - **Cloud**: say which cloud and which method you'll use (for example, "I'll work on `<cloud>` through the MCP server"), so the user can correct it before anything is written. Skip this if you already asked which cloud to use.
 - **Scope**: limit the search to a folder, tag, or collection? (for example, only assets tagged `approved` or `CC0`) In the same batch, ask conditionally: "If the scope isn't a folder, what short site name should new assets use in their public IDs?" (see step 7), suggesting one from the site's title or project folder. You need the answer only if the scope isn't a folder and you may save new assets.
 - **Brand images**: are there specific logos, icons, or other brand images that must be used exactly as they are? Ask where they are (a folder or tag in the product environment, or a file or URL the user gives you). Use those files as given: don't search for look-alikes, edit, or regenerate them, and skip step 5 scoring for those slots (just check that the file is big enough and delivers correctly). If the user wants a *new* logo or brand mark designed, treat it as a generation slot: it needs write permission and counts against the generation budget, say that it's a draft design for them to approve and not an official brand asset, and expect to try more than one prompt, since image models often get lettering wrong. Pick a vector- or text-capable model if the user asks for one; `auto` can choose.
 - **Style**: photography or illustration, people or no people, color mood?
-- **Write permission**: may you edit existing images or generate new ones when nothing in the library fits, save the results to the product environment as new assets, and delete the rejected attempts you generated along the way (never any other asset)? Mention the quota cost (see [references/generate-images.md](references/generate-images.md)).
-- **Generation limit**: when you have write permission, ask for the most images you may generate in total (retries and edits made with generative AI count). Before you ask, check the remaining Image Generation quota: with MCP, `get-usage-details`, and with API credentials, the Admin API `usage` endpoint. Both return an `image_generation` object, and the remaining quota is `limit - usage`. The quota is counted in units, not images (as rough guides from testing, which vary by model: a `1K` image from `image_to_image` about 2 units, a `1K` image from `text_to_image` about 1 to 4, a `2K` image about 5), so offer a default in images that the quota can cover. You won't know yet which slots the library can fill, so make it an upper bound, for example "up to N images: one per slot plus one retry", and ask again after step 5 only if you need more than the user allowed.
-- **Generation priority**: when you have write permission, ask whether quality or cost matters more for generated images. Map the answer to the `preference` of automatic model selection (see [Automatic model selection](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=image-picker-skill#automatic_model_selection)): best quality is `quality`, lowest cost is `economy`, and a balance is `balanced` (the default). If speed matters too, use the `_fast` variant (`quality_fast`, `economy_fast`, `balanced_fast`). A lower cost also stretches the quota (see [references/generate-images.md](references/generate-images.md)).
+- **AI editing and generation (write permission)**: say that by default you'll use only images already in the library and change nothing in their product environment. Ask whether they also want you to edit existing images or generate new ones when nothing in the library fits, save the results to the product environment as new assets, and delete the rejected attempts you generated along the way (never any other asset). Mention that this uses Image Generation quota (see [references/generate-images.md](references/generate-images.md)). If the answer is no, or they don't answer, skip the next two questions.
+- **Generation limit**: only if they said yes, ask in a short follow-up (before you search) for the most images you may generate in total (retries and edits made with generative AI count). Before you ask, check the remaining Image Generation quota: with MCP, `get-usage-details`, and with API credentials, the Admin API `usage` endpoint. Both return an `image_generation` object, and the remaining quota is `limit - usage`. The quota is counted in units, not images (as rough guides from testing, which vary by model: a `1K` image from `image_to_image` about 2 units, a `1K` image from `text_to_image` about 1 to 4, a `2K` image about 5), so offer a default in images that the quota can cover. You won't know yet which slots the library can fill, so make it an upper bound, for example "up to N images: one per slot plus one retry", and ask again after step 5 only if you need more than the user allowed.
+- **Generation priority**: only if they said yes, ask in the same follow-up whether quality or cost matters more for generated images. Map the answer to the `preference` of automatic model selection (see [Automatic model selection](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=image-picker-skill#automatic_model_selection)): best quality is `quality`, lowest cost is `economy`, and a balance is `balanced` (the default). If speed matters too, use the `_fast` variant (`quality_fast`, `economy_fast`, `balanced_fast`). A lower cost also stretches the quota (see [references/generate-images.md](references/generate-images.md)).
 - **AI disclosure**: always ask this, even if you don't expect to generate or edit anything and whether or not you have write permission, because the library may already hold AI-generated images (from earlier generation runs, or uploaded that way) that you'll choose in step 5. Ask whether the site should show a visible "AI" label on every AI-generated and AI-edited image it uses, new or already in the library. Some regulations, such as Article 50 of the EU AI Act, require AI-generated media to be disclosed to the people viewing it. Don't give legal advice: if the user isn't sure, suggest they check with their legal or compliance team. In the same question, ask whether the alt text should also say an image is AI-generated or AI-edited, unless the site's own accessibility or disclosure rules already say. See [references/deliver-and-ai-label.md](references/deliver-and-ai-label.md).
 
-If the user says to go ahead without answering, search all public images, and edit or generate where needed, with `balanced` generation and without an AI label. If a chosen library image turns out to be AI-generated (step 5), say so in the report so the user can decide. If they decline write permission, use library images only and flag any slots that don't reach the acceptance score.
+**Editing and generating are opt-in.** Never edit or generate unless the user has explicitly said yes to it, with a limit on how many images. A general "go ahead", or no answer, is not a yes: use library images only, search the whole scope you were given (all public images if none), and use no AI label unless the library images need one. If they said no, don't offer again during the run: list any slots you couldn't fill in the report, and say they can ask you to edit or generate for those slots. If a chosen library image turns out to be AI-generated (step 5), say so in the report so the user can decide. If they decline write permission, use library images only and flag any slots that don't reach the acceptance score. For a proof-of-concept build, suggest library images only, since generating images just to fill a draft is rarely worth the cost.
 
 ### 3. Write search queries per slot
 
@@ -192,9 +209,9 @@ Maximum score: 20. Rules:
 - **Accept** the highest scorer if it reaches **14 or more**. Break a tie on the higher subject match score, then resolution, then crop fit, and if it's still tied, the one that best matches the other images on the page.
 - **Don't reuse** one asset in two slots on the same page, unless the design intends it. A copy of the same image under another public ID (common in sample libraries) counts as reuse.
 - **Check crop fit** by comparing aspect ratios: a 4:3 source in a 21:9 hero loses most of its height. `g_auto` helps, but can't add pixels that aren't there.
-- **Third-party logos and brand names** on products (for example, a brand logo on sunglasses) score 0 on Clean for a store or brand site, because they misrepresent what's for sale.
-- If no candidate reaches 14, but one scores 10 or more and an edit could fix what it's missing, the slot goes to step 6. Otherwise, it goes to step 7.
-- **An accepted image with a fixable flaw also goes to step 6**, when you have write permission. For example: a visible logo (remove it), or a product shot whose background doesn't match the other product cards (replace the background). Passing the acceptance score doesn't mean the image can't be improved.
+- **Third-party logos and brand names** (for example, a brand logo on a laptop in a blog photo) score 0 on Clean for a brand site, because they imply an endorsement.
+- If no candidate reaches 14, but one scores 10 or more and an edit could fix what it's missing, the slot goes to step 6 when the user has opted in to edits. Otherwise, it goes to step 7 when the user has opted in to generation. If neither applies, leave the slot's placeholder as it is and list the slot in the report as needing the user's choice, with the best candidate and its score. Don't put a candidate under 14 on the page.
+- **An accepted image with a fixable flaw**, such as a visible logo, goes to step 6 only if the user has opted in to edits. Otherwise, keep the image and mention the flaw in the report.
 
 **Optional second opinion**: if the [Cloudinary AI Vision add-on](https://cloudinary.com/documentation/cloudinary_ai_vision_addon.md?install_source=skillspack&referrer=image-picker-skill) is available, use it to check slot-specific details on the top 2 or 3 candidates, for example, whether there's empty space for a headline. Ask yes-or-no questions with `ai_vision_general`:
 
@@ -244,13 +261,13 @@ Read [references/adapt-images.md](references/adapt-images.md) for the `image_to_
 
 ### 7. Generate images for unfilled slots
 
-Use the [Image Generation API](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=image-picker-skill) when no existing asset fits. If the user said not to generate, leave the best candidate in place and flag the slot in the report.
+Use the [Image Generation API](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=image-picker-skill) when no existing asset fits. Do this only if the user explicitly opted in to generation in step 2. Otherwise, leave the slot's placeholder and flag the slot in the report.
 
 Rules for every generation:
 
 - **Check the budget first, and stay inside the user's limit.** Every call uses Image Generation quota, and a free plan runs out after a handful of images. Read the remaining quota before the first call, and stop and ask instead of choosing for yourself if the estimated cost of the unfilled slots is more than the remaining quota or the user's limit. Read `limits.addons_quota` after each call, generate the slots that matter most first, and tell the user which slots you'll leave as library near-misses before you spend the budget on the rest.
 - **Request `2K` at most**, and upscale wider slots instead of generating `4K`.
-- **Make matching sets** (product cards, a gallery) with `image_to_image` from one reference image, not separate text prompts.
+- **Make matching sets** (article headers, a gallery) with `image_to_image` from one reference image, not separate text prompts.
 - **Generate straight to a hosted asset** (`target_type: managed_asset`) under a new public ID for every attempt, so what you check is exactly what you keep. View it, score it with the step 5 rubric, and delete each rejected attempt before retrying, up to 3 attempts per slot.
 - **Confirm `ai_generated` is set** on the saved asset. If it isn't, add the step 8 AI label unconditionally, and say in the report that the asset isn't marked as AI-generated.
 
@@ -262,7 +279,10 @@ Rules for every generation:
 
 Read [references/generate-images.md](references/generate-images.md) before you generate: it has the budget rules, the prompt checklist, the `curl` and MCP calls, and the verification steps.
 
-### 8. Deliver with slot-sized transformations
+### 8. Show the picks, then deliver with slot-sized transformations
+
+**Checkpoint before you change the site.** Show the user a short table of your picks (slot, chosen asset, a preview link, score, and whether it's library, edited, or generated) and wait for them to confirm. This is required for any image you edited or generated, any image of people, and any slot you flagged. If the user already asked you to apply the picks without review, you may skip it for library images, but still show the table in the report.
+
 
 Build each delivery URL with cloudinary-transformations. The defaults for a slot are:
 
@@ -310,6 +330,11 @@ Also list the discovery method you used, any slots you flagged, any images you e
 
 ## Common Mistakes
 
+- Starting this skill for an e-commerce, travel, or other selling site, or for a slot that needs an exact image
+- Treating "go ahead" as permission to edit or generate images: it needs an explicit yes and a limit
+- Editing or generating images the user didn't ask to have edited or generated, such as improving an image that already passed
+- Putting a low-scoring image on the page instead of leaving the placeholder and asking the user
+- Changing the site's code before the user has seen the picks
 - Assuming Visual Search is available: test it, and fall back to another discovery method without fuss
 - Starting to generate without asking for write permission, then being blocked from saving after the quota is spent
 - Generating without a limit from the user, or without checking the remaining quota first
@@ -326,7 +351,7 @@ Also list the discovery method you used, any slots you flagged, any images you e
 - Using the same image twice on one page
 - Generating before searching, or leaving rejected generation attempts in the product environment instead of deleting them
 - Saving to a fixed or predictable public ID that may already exist, or deleting an asset by public ID without checking that this run created it
-- Generating a matching set (product cards, gallery) with separate text prompts, so the images don't match and cost more, instead of using one image as the `image_to_image` reference
+- Generating a matching set (article headers, gallery) with separate text prompts, so the images don't match and cost more, instead of using one image as the `image_to_image` reference
 - Putting API credentials in client-side code
 - Asking about AI disclosure only when generating, so AI-generated images that are already in the library are shown without the label the user wanted
 - Saving a generated image without `ai_generated=true`, so the conditional AI label never shows and the flag can't be added later
