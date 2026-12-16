@@ -1,6 +1,6 @@
 ---
 name: cloudinary-image-picker
-description: "Picks illustrative images (hero banners, article headers, backgrounds, mood imagery) from the assets already in a Cloudinary product environment, for slots where any good image that suits the surrounding content will do. Typical fits are blogs, recipe and article sites, and proof-of-concept builds. Use when such a page has empty or placeholder image slots (grey boxes, placehold.co, lorem picsum) or images to refresh and the user wants them filled from their Cloudinary library, or when the user asks to find or match images in their Cloudinary account. AI generation and editing are optional, and only done when the user explicitly asks. Not for slots that must show something real or specific (products, real people, places, brand assets), or for e-commerce, travel, or other sites selling a product or service (use cloudinary-storefront for product pages). Not for uploading, delivery URL or transformation syntax, video, or framework SDK integration: use the other Cloudinary skills."
+description: "Picks illustrative images (hero banners, article headers, backgrounds, mood imagery) from the assets already in a Cloudinary product environment, for slots where any good image that suits the surrounding content will do. Typical fits are blogs, recipe and article sites, and proof-of-concept builds. Use when such a page has empty or placeholder image slots (grey boxes, placehold.co, lorem picsum) or images to refresh and a Cloudinary product environment is available (connected through MCP or configured in the project), or when the user asks to find or match images in their Cloudinary account. AI generation and editing are optional, and only done when the user explicitly asks. Not for slots that must show something real or specific (products, real people, places, brand assets), or for e-commerce, travel, or other sites selling a product or service (use cloudinary-storefront for product pages). Not for uploading, delivery URL or transformation syntax, video, or framework SDK integration: use the other Cloudinary skills."
 license: MIT
 metadata:
   author: cloudinary
@@ -55,7 +55,7 @@ Picks the best image for each image slot on a content-style website from the ass
 This skill is for **illustrative images**: images that set a mood or illustrate the text around them, where many different images would do. Use it when:
 
 - A page needs illustrative imagery (hero banners, article or blog headers, section backgrounds, mood imagery) and the user wants it to come from their Cloudinary library. Blogs, recipe sites, casual news or article sites, and early proof-of-concept builds are typical fits, but the test is the slot, not the site type.
-- An existing page has empty image slots, placeholder images (for example, `placehold.co`, `picsum.photos`, `via.placeholder.com`, gray boxes), or broken image links, and the user wants them filled from Cloudinary
+- An existing page has empty image slots, placeholder images (for example, `placehold.co`, `picsum.photos`, `via.placeholder.com`, gray boxes), or broken image links, and a Cloudinary product environment is available
 - The user wants to refresh illustrative images, for example, swapping a summer hero banner for an autumn one
 - The user asks to find or match images for their site in their Cloudinary media library, for example "do I have an image like this in my account?"
 
@@ -68,7 +68,6 @@ Don't use this skill for **representational images**: images that must show one 
 - **Accuracy or compliance matters.** For example: healthcare, finance or insurance claims, how-to and educational images that must show the correct step or specimen, news photos of a real event, product reviews, images of children, sponsor logos, or sites with a strict approved-image library or brand guidelines. A generic image could mislead or break a rule.
 - A slot must show one specific thing that isn't covered above (a named place, an event, a brand asset). Ask the user for the file, or for their choice.
 - The user only asked to upload, transform, or display an image they already named
-- The user hasn't mentioned Cloudinary and the project has no Cloudinary config: a placeholder fix alone is not a reason to start this skill
 
 The first four apply per slot, even on a site that otherwise fits: a recipe site's author photo is out, but its recipe headers are in.
 
@@ -281,7 +280,7 @@ Read [references/generate-images.md](references/generate-images.md) before you g
 
 ### 8. Show the picks, then deliver with slot-sized transformations
 
-**Checkpoint before you change the site.** Show the user a short table of your picks (slot, chosen asset, a preview link, score, and whether it's library, edited, or generated) and wait for them to confirm. This is required for any image you edited or generated, any image of people, and any slot you flagged. If the user already asked you to apply the picks without review, you may skip it for library images, but still show the table in the report.
+**Checkpoint before you change the site.** Show the user a short table of your picks (slot, chosen asset as a clickable link to the image, score, and whether it's library, edited, or generated) and wait for them to confirm. This is required for any image you edited or generated, any image of people, and any slot you flagged. If the user already asked you to apply the picks without review, you may skip it for library images, but still show the table in the report.
 
 
 Build each delivery URL with cloudinary-transformations. The defaults for a slot are:
@@ -326,7 +325,7 @@ End with a short table, one row per slot:
 | `menu-banner` | Adapted | `bakery-site/menu-banner` | 16/20 | Library photo was 4:3; extended to 21:9 with generative fill |
 | `about-team` | Generated | `bakery-site/about-team` | 15/20 | No team photos in the library; generated a matching portrait |
 
-Also list the discovery method you used, any slots you flagged, any images you edited or generated and saved (with their public IDs and the original asset for edits), the Image Generation quota used and remaining, which images carry an AI label (and which label version), which chosen library images are marked AI-generated (say "not marked as AI-generated" for the rest, never "not AI-generated"), and anything the user should review, such as generated images of people presented as real staff or customers.
+Give every asset as a clickable link to the image (its `secure_url` or delivery URL), not just a public ID, so the user can open it in one click. Also list the discovery method you used, any slots you flagged, any images you edited or generated and saved (with their public IDs and the original asset for edits), the Image Generation quota used and remaining, which images carry an AI label (and which label version), which chosen library images are marked AI-generated (say "not marked as AI-generated" for the rest, never "not AI-generated"), and anything the user should review, such as generated images of people presented as real staff or customers.
 
 ## Common Mistakes
 
