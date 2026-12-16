@@ -16,7 +16,7 @@ curl -s -u "$CLOUDINARY_API_KEY:$CLOUDINARY_API_SECRET" \
 const res = await cloudinary.api.visual_search({ text: 'autumn leaves forest path, wide landscape' });
 ```
 
-Results come back ordered by relevance. Then:
+Results come back ordered by relevance. The visual search call has no result limit, only a `threshold` (the minimum similarity score, 0 to 1), so a broad query or a low threshold on a large library can return hundreds of thousands of characters, more than you can read. Start with `threshold` of `0.8`, raise it if the output is still too large, and never read the whole response. If the tool saves a large response to a file, pull out only the fields you need (`asset_id`, `public_id`, score) for the top 20 or so results with `jq` or a short script. Then:
 
 - **Apply the user's scope yourself.** Visual search takes only `text`, `image_url`, or `image_asset_id`, so filter the results on `tags`, `asset_folder`, or other returned fields after the call. Keep only `resource_type: image` and `access_mode: public`.
 - **Look up each shortlisted candidate.** If the visual search results don't include a field you need (the scope fields, `width` and `height`, or `provenance`), fetch the asset by its `asset_id` before you accept it: a Search API or `search-assets` call with the expression `asset_id=<ASSET_ID>` and `"with_field": ["tags", "context", "provenance"]` returns everything, while `get-asset-details` doesn't return `provenance`.
