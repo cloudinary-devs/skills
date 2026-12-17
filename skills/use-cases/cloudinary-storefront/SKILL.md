@@ -113,9 +113,9 @@ Ask only what you cannot detect from the codebase or the request:
 5. Do they use a private CDN or custom delivery hostname (CNAME)? The widget
    needs `privateCdn`, `secure` and `secureDistribution` set to match.
 
-Never ask for API keys or secrets. The widget runs in the browser and needs
-only the cloud name; uploads use the user's own credentials from the
-environment.
+Never ask for API keys or secrets, and never print the API secret or the
+`CLOUDINARY_URL` value. The widget runs in the browser and needs only the
+cloud name; uploads use the user's credentials from their own configuration.
 
 ## Choose the distribution
 
@@ -201,7 +201,7 @@ a product has no photo yet, say that it needs one first.
 | Offer | What it does | How |
 | --- | --- | --- |
 | Different product shots from one image | Uses the product's existing image as a reference to generate new scenes or angles, for example "Place the product from [1] on a marble kitchen counter, soft morning light" | [Image Generation](https://cloudinary.com/documentation/image_generation_addon.md?install_source=skillspack&referrer=storefront-skill): the `generate-image-from-images` tool of the Asset Management MCP server, or the Console, or the API. Takes up to four reference images. Accounts get a free monthly credit allotment; beyond it, a paid plan is needed |
-| A short product video from an image | Animates a product image into a short video, optionally with a prompt describing the motion | [Image to Video](https://cloudinary.com/documentation/image_to_video_addon.md?install_source=skillspack&referrer=storefront-skill) (Beta): the Image to Video app in the Console, or the [Image to Video API](https://cloudinary.com/documentation/image_to_video_reference.md?install_source=skillspack&referrer=storefront-skill) (submit an image and a prompt as a generation job, poll it until it completes, then read the video's asset details and URL; the optional `folder` parameter sets where it is saved). Enabled by an add-on subscription. It uses credits, with a one-time free allocation to try it. The API uses your API key and secret from the environment, and it can change before general release |
+| A short product video from an image | Animates a product image into a short video, optionally with a prompt describing the motion | [Image to Video](https://cloudinary.com/documentation/image_to_video_addon.md?install_source=skillspack&referrer=storefront-skill) (Beta): the Image to Video app in the Console, or the [Image to Video API](https://cloudinary.com/documentation/image_to_video_reference.md?install_source=skillspack&referrer=storefront-skill) (submit an image and a prompt as a generation job, poll it until it completes, then read the video's asset details and URL; the optional `folder` parameter sets where it is saved). Enabled by an add-on subscription. It uses credits, with a one-time free allocation to try it. The API uses your API key and secret from your own configuration, and it can change before general release |
 
 Two more offers need no new photography and no generation add-on. They are
 delivery transformations, so they create no asset until someone saves the

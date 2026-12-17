@@ -433,6 +433,7 @@ For the complete algorithm with edge cases and examples, see [references/signed-
 - **Never** include `api_secret` in client-side code, browser requests, or mobile apps
 - **Never** commit it to version control (check `.env` files, config files)
 - **Never** log it. Check logging middleware and error handlers
+- **Never** print the API secret or the `CLOUDINARY_URL` value, and never type the secret into a command. To check credentials, confirm they are set without displaying their values. If they aren't set, offer to guide the user through configuring them in their own project (never by pasting them in chat), and wait for them to say it's done. If the user needs to verify they work, make a simple SDK or API call instead
 - If exposed: ask the user to rotate it immediately in Cloudinary Console → Settings → API Keys
 
 ### Unsigned preset exposure

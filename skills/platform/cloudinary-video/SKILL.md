@@ -158,6 +158,14 @@ substitute Cloudinary's `demo` cloud or other stock assets without asking.
 Local files into an existing cloud is a legitimate combination: source and
 destination are independent choices.
 
+**Credentials, on either path.** Never ask the user to paste credentials in
+chat, print the API secret or the `CLOUDINARY_URL` value, or type the secret
+into a command. To check credentials, confirm they are set without displaying
+their values. If they aren't set on an existing cloud, offer to guide the user
+through configuring them in their own project, and wait for them to say it's
+done. If the user needs to verify they work, make a simple SDK or API call
+instead.
+
 **Detect what you can, ask what you cannot.** Duration, whether there is a
 video track and an audio track, resolution and which add-ons a cloud has are
 all measurable:
