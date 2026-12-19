@@ -7,8 +7,14 @@ cloudinary-upload; this file covers only the conventions the gallery needs.
 Uploading creates assets on the user's account. Show the plan (file count,
 public IDs, tags) and wait for approval before running it. If a public ID
 already exists, an upload replaces it by default: check before running.
-Credentials come from the `CLOUDINARY_URL` environment variable; never ask for
-them in chat or put them in files.
+Credentials come from the user's own configuration (the `CLOUDINARY_URL`
+environment variable, or the cloud name, API key and API secret set separately).
+Never ask the user to paste them in chat or put them in files. Never print the
+API secret or the `CLOUDINARY_URL` value, and never type the secret into a
+command. Before uploading, confirm they are set without displaying their
+values. If they aren't, offer to guide the user through configuring them in
+their own project, and wait for them to say it's done. If the user needs to
+verify they work, make a simple SDK or API call instead.
 
 ## Naming and tagging convention
 
