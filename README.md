@@ -10,6 +10,7 @@ Skills are grouped by category below. The category is a folder in this repo only
 
 | Skill | Description |
 |---|---|
+| `cloudinary-collections` | Reference for grouping Cloudinary assets into collections, sharing them externally as public pages, and protecting what's shared. Use when building or automating a collection, publishing a shareable link for assets, setting an expiry or email verification on a shared link, or deciding between collections and folders. |
 | `cloudinary-docs` | Selects the most relevant markdown pages from the current documentation using the latest llms.txt. Use when answering Cloudinary questions or integrating Cloudinary into code. |
 | `cloudinary-transformations` | Turns natural language image and video transformation requirements into valid URL transformation strings that follow Cloudinary best practices. Use when building delivery URLs, applying transformations, optimizing media, or debugging transformation syntax errors. |
 | `cloudinary-upload` | Reference for uploading assets to Cloudinary, covering signed and unsigned uploads, upload presets, transformations on upload, naming and folders, large files, remote uploads, and signature generation. Use when uploading files or URLs to Cloudinary, configuring upload presets, generating upload signatures, choosing between the SDK, REST API, or Upload widget, or debugging upload failures. For Next.js or React projects, use cloudinary-next or cloudinary-react alongside this skill. |
