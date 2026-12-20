@@ -261,6 +261,14 @@ if (resource_info.duration > 30) {
 ```
 `throw new Error('<msg>')` stringifies as `"Error: <msg>"`; `throw '<msg>'` stringifies as the bare message with no prefix. An uncaught runtime error (a typo, a reference to an undefined variable) rejects the upload the same way, with that error's own name and message, for example `"ReferenceError: foo is not defined"` — don't rely on that for your own rejections, but expect it if the script has a bug.
 
+### Best practices and when to use `eval`
+
+- **Don't replace a built-in parameter with `eval`.** `allowed_formats` already rejects by format, `moderation` already queues manual or AI review, and incoming `transformation` already normalizes dimensions or duration. Reach for `eval` only when the condition needs a `resource_info` field, or combines several of them, that no single upload parameter expresses.
+- **A bug in the script rejects every upload, not just the ones you meant to reject.** An uncaught runtime error returns the same 400 and the same error envelope as a deliberate `throw`, so from the caller's side there's no way to tell "rejected on purpose" from "the script is broken." Test it against a real signed upload before trusting it in a preset everyone uploads through.
+- **Request the add-on before referencing its `resource_info` field.** Fields like `quality_analysis` are only populated when you also pass the parameter that triggers them (`quality_analysis: true`) on the same upload call; referencing one without that is `undefined`, not a value to branch on.
+- **Put reject rules that always apply in the preset, not the request.** That way every caller gets them, and a client can't opt out by leaving `eval` off its own request (see the signed-or-preset rule above). Reserve request-level `eval` for conditions that genuinely vary per call.
+- **Keep the script to one job.** 4095 characters isn't much room, and a script that both modifies and conditionally rejects across a tangle of branches is harder to debug than two small, separate presets, each doing one thing.
+
 See [Evaluating and Modifying Upload Parameters](https://cloudinary.com/documentation/upload_parameters.md?install_source=skillspack&referrer=upload-skill#evaluating_and_modifying_upload_parameters) for the full `resource_info`/`upload_options` reference and the 4095-character limit workaround.
 
 ## Naming and Folders
