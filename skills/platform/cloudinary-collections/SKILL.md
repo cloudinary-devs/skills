@@ -1,6 +1,6 @@
 ---
 name: cloudinary-collections
-description: "Reference for grouping Cloudinary assets into collections, sharing them externally as public pages, and protecting what's shared. Use when building or automating a collection, publishing a shareable link for assets, setting an expiry or email verification on a shared link, or deciding between collections and folders."
+description: "Reference for grouping Cloudinary assets into collections, sharing them externally as public pages, and protecting what's shared. Use when building or automating a collection, publishing a shareable link for assets, setting an expiry or email verification on a shared link, wrapping up a campaign's or project's assets, handing a collection to another team or system, or deciding between collections and folders."
 license: MIT
 metadata:
   author: cloudinary
@@ -54,7 +54,8 @@ In the response, find the entry in the `skills` array whose `name` is `cloudinar
 - Creating a dynamic collection that updates itself from a saved search expression
 - Sharing a set of assets outside your organization with a link, instead of through the Media Library
 - Setting an expiry date, a download option, or email verification on a shared link
-- Revoking a shared link, or handing a collection's assets to another system
+- Revoking a shared link, or handing a collection's assets to another system, internal or external
+- Wrapping up a campaign's or project's assets across folders without moving or reorganizing storage
 - Deciding whether to use a collection or a folder
 
 Not for uploading assets (use `cloudinary-upload`) or building transformation URLs (use `cloudinary-transformations`). Use those alongside this skill when the task also needs them.
@@ -122,6 +123,14 @@ The Collections API is available in the Python SDK (`cloudinary.collections`, ne
 4. **Decide if it needs to be shared externally.** If not, stop here; the collection is usable through the API and the Media Library as-is.
 5. **Publish a public page** and set who can reach it and for how long (see below).
 6. **Revoke or replace the page** when the share is over, by unpublishing it or moving its expiry up.
+
+## Other ways to use collections
+
+Sharing externally is one use, not the only one. Common uses that never touch a public page:
+
+- **Project or campaign lifecycle wrapper.** Group a campaign's or project's assets across whatever folders they already live in, work with them as one unit, then delete the collection once it's over. The assets, and their real folder structure, are untouched; only the grouping goes away.
+- **Internal handoff between teams.** The same mechanism as handing a collection to an external partner (see Automation patterns below), just with no public page involved: list the collection's assets and pull each `secure_url` into another internal system, like a broadcast workflow, a print pipeline, or another team's tooling.
+- **Self-maintaining internal view, with a dynamic collection.** This is the same `type: dynamic` from Core workflow step 1, aimed inward instead of at a share: define a search expression once (`tags="needs-review"`, assets missing a required metadata field, assets uploaded this week) and the collection keeps itself current with no code re-running the search and no one maintaining membership by hand.
 
 ## Sharing externally: public pages
 
