@@ -72,7 +72,7 @@ If someone needs to browse and share assets by hand, point them to the Media Lib
 
 ## Before you start
 
-- Collections are a premium feature. Availability and limits (how many collections, how many assets each) depend on the account's plan.
+- Collections are a premium feature. On the Assets Free plan you can create up to 3 collections with up to 50 assets each; higher limits need a paid plan.
 - Creating a collection needs the **Create collections** permission. Changing or publishing an existing one needs a collection role such as **Manager** or **Distributor**. Ask the user to confirm their API key or user has one, rather than assuming it does.
 - Those roles and permissions only govern who can manage collections. They don't apply to the people who open a public page: those viewers don't need a Cloudinary account at all.
 
