@@ -150,6 +150,28 @@ By default, anyone holding the URL can open the page: there is no account, login
 
 A public page shows **every** asset in the collection, including any marked Restricted elsewhere in the account. Before publishing, make sure the collection doesn't hold anything the recipient shouldn't see, and for a dynamic collection, check that its search expression can't start matching something sensitive after the fact; a dynamic collection's public page updates along with it.
 
+### Protecting the assets themselves
+
+A public page's protection (above) controls who can open the *page*. It doesn't touch the assets' own access control, which is a separate, asset-level layer set through the Upload or Admin API, not the Collections API:
+
+```json
+{
+  "access_control": [
+    { "access_type": "token" },
+    { "access_type": "anonymous", "start": "2026-12-15T12:00Z", "end": "2027-01-20T12:00Z" }
+  ]
+}
+```
+
+- `{ "access_type": "token" }` makes the asset's own delivery URL require a signed token (or signed cookie) to load directly, outside of anything the Collections API does.
+- Adding an `anonymous` entry with `start`/`end` opens a time-limited public window: the asset is delivered without a token during that window, and token-gated outside it. Omit the window for an asset that should always require a token.
+
+This asset-level control and a collection's public-page protection are independent and can combine: a public page can still *list and preview* a Restricted asset to anyone who opens the page (that's the Media Library rendering it, not a direct URL fetch), while the asset's own delivery URL stays token-gated everywhere else. Neither one implies the other, so set both if you need both: `protection_mode` to gate the page, and the asset's own `access_control` to gate its direct URL.
+
+{note}Display/download transformation templates for the collection web page, and custom-branded ("custom layout") pages, aren't in the published docs as of this writing. Verify them against the live [Collections API reference](https://cloudinary.com/documentation/collections_api) and [Folders and collections](https://cloudinary.com/documentation/dam_folders_collections_sharing) before relying on their details; they may still change before publishing.{/note}
+
+As of this writing, the live Collections API exposes one reflecting field for custom branding: `custom_layout_url` on a public page, a read-only URL to a custom HTML page that replaces the page's default design when set. There's no field to set it through the API; a custom layout is set up with Cloudinary's help (contact your Customer Success Manager or support). Display templates (controlling what viewers *see*, as opposed to `download_transformations`, which controls what they can *download*) aren't yet an API field either; treat both as Media Library UI features until the docs above publish.
+
 ## Automation patterns
 
 - **On upload:** add the asset from the upload response, in the same code that uploads it, or from the upload webhook if the asset arrives through another route. For a rule as simple as "every asset tagged X", use a dynamic collection instead of writing that code at all.
@@ -175,7 +197,7 @@ A public page shows **every** asset in the collection, including any marked Rest
 
 ## Reference
 
-For every endpoint, parameter, and response field: [Collections API reference](https://cloudinary.com/documentation/collections_api?install_source=skillspack&referrer=collections-skill). For the full guide this skill summarizes, including a worked sample app: [Collections API guide](https://cloudinary.com/documentation/collections_api_guide?install_source=skillspack&referrer=collections-skill). For collections in the Media Library UI instead of the API: [Folders and collections](https://cloudinary.com/documentation/dam_folders_collections_sharing?install_source=skillspack&referrer=collections-skill).
+For every endpoint, parameter, and response field: [Collections API reference](https://cloudinary.com/documentation/collections_api?install_source=skillspack&referrer=collections-skill). For the full guide this skill summarizes, including a worked sample app: [Collections API guide](https://cloudinary.com/documentation/collections_api_guide?install_source=skillspack&referrer=collections-skill). For collections in the Media Library UI instead of the API: [Folders and collections](https://cloudinary.com/documentation/dam_folders_collections_sharing?install_source=skillspack&referrer=collections-skill). For asset-level access control (`access_control`, tokens, and time-limited public windows): [Restricting access to Cloudinary images and videos](https://cloudinary.com/documentation/control_access_to_media?install_source=skillspack&referrer=collections-skill).
 
 ## Self-validation checklist
 
@@ -183,3 +205,4 @@ For every endpoint, parameter, and response field: [Collections API reference](h
 - [ ] Every public page meant to be shared outside the organization has either an `expires_at` or a clear reason it shouldn't
 - [ ] A page that needs `protection_mode` was created unprotected first, then updated before being shared
 - [ ] Checked whether the collection (or a dynamic collection's expression) could expose something the recipient shouldn't see
+- [ ] Didn't confuse a page's `protection_mode` with an asset's own `access_control`; set both if both are needed
