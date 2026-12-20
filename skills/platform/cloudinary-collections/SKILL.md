@@ -177,9 +177,7 @@ A public page's protection (above) controls who can open the *page*. It doesn't 
 
 This asset-level control and a collection's public-page protection are independent and can combine: a public page can still *list and preview* a Restricted asset to anyone who opens the page (that's the Media Library rendering it, not a direct URL fetch), while the asset's own delivery URL stays token-gated everywhere else. Neither one implies the other, so set both if you need both: `protection_mode` to gate the page, and the asset's own `access_control` to gate its direct URL.
 
-{note}Display/download transformation templates for the collection web page, and custom-branded ("custom layout") pages, aren't in the published docs as of this writing. Verify them against the live [Collections API reference](https://cloudinary.com/documentation/collections_api) and [Folders and collections](https://cloudinary.com/documentation/dam_folders_collections_sharing) before relying on their details; they may still change before publishing.{/note}
-
-As of this writing, the live Collections API exposes one reflecting field for custom branding: `custom_layout_url` on a public page, a read-only URL to a custom HTML page that replaces the page's default design when set. There's no field to set it through the API; a custom layout is set up with Cloudinary's help (contact your Customer Success Manager or support). Display templates (controlling what viewers *see*, as opposed to `download_transformations`, which controls what they can *download*) aren't yet an API field either; treat both as Media Library UI features until the docs above publish.
+A public page can also carry its own branding: `custom_layout_url`, a read-only field giving the URL of a custom HTML page that replaces the page's default design when one is set. There's no field to set it through the API; a custom layout is set up with Cloudinary's help (contact your Customer Success Manager or support).
 
 ## Automation patterns
 
