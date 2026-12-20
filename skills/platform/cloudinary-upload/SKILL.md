@@ -521,6 +521,14 @@ POST https://api.cloudinary.com/v2/notifications/<cloud_name>/messages/ack
      {"receipt_handles": ["<receipt_handle>", ...]}
 ```
 
+### Best practices
+
+- **`poll://*` + a fresh `batch_id` for one job you're waiting on; a stable `poll://<channel>` only for a durable inbox** fed by several requests or a trigger that you drain over time. Don't share a channel with another application or another unrelated job of your own: claiming a message hides it from everything else reading that channel, and acknowledging deletes it for good.
+- **Dedupe by something in the payload** (`request_id`, or `asset_id` + `notification_type`), **not by `receipt_handle`.** A message redelivered after its `visibility_timeout` expires keeps the same payload but gets a **new** `receipt_handle`, so a receipt-handle dedupe key still lets the duplicate through. Delivery is at-least-once and unordered either way, so idempotent processing is required, not optional.
+- **Size `visibility_timeout` to how long your own processing actually takes**, not the 30-second default. Too short, and a handler that's still working gets its own message redelivered to another poller before it finishes.
+- **Long-polling fits this skill's usual caller** — a script, an agent, a scheduled job, anything that can check in periodically. Reach for the [WebSocket subscription](https://cloudinary.com/documentation/admin_api_notifications.md?install_source=skillspack&referrer=upload-skill#subscribe_to_notifications) only when something is waiting live for the result (a UI) and can hold a persistent connection open and reconnect — it closes after 15 minutes idle or 30 minutes regardless of activity.
+- **Don't run more poller loops against the same channel or `batch_id` than you need.** Each extra one just races the others for the same buffered messages under the same `visibility_timeout`; it doesn't add throughput the way parallel uploads do.
+
 See [Poll notifications](https://cloudinary.com/documentation/notifications.md?install_source=skillspack&referrer=upload-skill#poll_notifications) for duplicates, retries, signature verification, and the WebSocket alternative, and [Admin API: Notifications](https://cloudinary.com/documentation/admin_api_notifications.md?install_source=skillspack&referrer=upload-skill) for the full parameter and error reference.
 
 ## Self-Validation Checklist
