@@ -37,6 +37,8 @@ HTTP status is typically 400 (bad request) or 401 (auth failure).
 | `Invalid image file` | Wrong `resource_type` for uploaded file | Set `resource_type: "video"` for videos, `"raw"` for non-media files |
 | `Invalid file type` | File extension not in `allowed_formats` | Add format to preset's `allowed_formats`, or use a different file |
 | `Resource not found` | Wrong `public_id` or asset doesn't exist | Check `public_id` for whitespace; verify asset exists |
+| `Error: <message>` or `<message>` (HTTP 400, nothing stored) | An `eval` script threw to deliberately reject the upload (`Error: <message>` from `throw new Error(...)`, bare `<message>` from `throw '<message>'`) | Expected behavior if you wrote the `throw`; if not, check the `eval` script for a condition that's too strict (see SKILL.md, Rejecting Uploads with `eval`) |
+| `Eval parameter is not allowed when using unsigned upload` | `eval` was passed directly on an unsigned upload request | Move `eval` into a signed request or an upload preset; it can't run from an unsigned request parameter |
 
 ### Chunked Upload Errors
 
