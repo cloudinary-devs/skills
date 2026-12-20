@@ -170,7 +170,7 @@ Proactively suggest these when creating a preset; ask about the ones that depend
 | `allowed_formats` | Rejects unexpected file types. Essential for unsigned presets. |
 | `eager` (+ `eager_async: true` for video) | Pre-generates the derived assets your app will deliver. See [Transformations on Upload](#transformations-on-upload). |
 | `transformation` (incoming) | Normalizes user-generated content before storage (cap dimensions, clip duration) by modifying the file to fit, rather than rejecting it. See [Transformations on Upload](#transformations-on-upload). |
-| `eval` | Conditionally sets upload options based on the file's own properties (`resource_info`), or strictly gatekeeps uploads by rejecting any file that doesn't meet your criteria. An alternative to incoming `transformation` when you want to reject rather than normalize. See [Rejecting Uploads with `eval`](#rejecting-uploads-with-eval). |
+| `eval` | Conditionally sets upload options based on the file's own properties (`resource_info`), or strictly gatekeeps uploads by rejecting any file that doesn't meet your criteria. An alternative to incoming `transformation` when you want to reject rather than normalize. See [`eval`: Modify or Reject Upload Parameters](#eval-modify-or-reject-upload-parameters). |
 | `tags`, `context`, `metadata` | Default classification applied to every upload through the preset. |
 | `moderation`, `categorization`, `auto_tagging` | Add-on pipelines for user-generated content. |
 | `notification_url` | Webhook for async results and moderation outcomes. |
@@ -218,11 +218,35 @@ eager_async: true
 eager_notification_url: https://example.com/webhooks/cloudinary
 ```
 
-## Rejecting Uploads with `eval`
+## `eval`: Modify or Reject Upload Parameters
 
-The `eval` parameter runs a short JavaScript snippet (up to 4095 characters) against the file's own properties (`resource_info`: `bytes`, `width`, `duration`, `format`, etc.) before it's stored. Every documented example only *modifies* the upload (tags, `eager`, `transformation`, `moderation`) via `upload_options`, but a script that **throws** rejects the upload outright instead of storing it.
+The `eval` parameter runs a short JavaScript snippet (up to 4095 characters) against the file's own properties (`resource_info`: `bytes`, `width`, `height`, `duration`, `format`, `quality_score`, and more) before it's stored. Use it whenever an upload decision depends on the file itself rather than on a fixed parameter you'd otherwise set the same way every time.
 
-**Reject, don't normalize, when the file must meet a hard limit** (duration, size, dimensions) rather than be cropped or clipped to fit. Incoming `transformation` is the alternative when normalizing is good enough: it modifies the file to meet the criteria instead of refusing it (see [Transformations on Upload](#transformations-on-upload)). Pick one per constraint; don't do both for the same limit.
+**`eval` must be signed or set in a preset.** Passed directly on an unsigned upload, the request is rejected outright: `"Eval parameter is not allowed when using unsigned upload."` Enforcing it through a signed request your server builds, or through a preset the client can't edit, also means a client can't strip the logic by omitting the parameter.
+
+### Modify: conditionally set upload options
+
+Assign to `upload_options` inside the script; it's applied as if you'd passed those parameters directly. The upload still proceeds.
+
+```js
+// tag large files instead of always tagging every upload
+if (resource_info.bytes > 1000000) {
+  upload_options.tags = 'large';
+}
+```
+
+```js
+// pre-generate a derived video only for clips long enough to need one
+if (resource_info.duration > 60) {
+  upload_options.eager = 'sp_auto';
+}
+```
+
+Other common uses: flag low-quality images for moderation from `resource_info.quality_score`, derive `context` or `metadata` from the filename, or branch `transformation` by `resource_info.format`. `eager_async`, `upload_preset`, `resource_type`, and `type` can't be amended this way.
+
+### Reject: throw to refuse a file instead of normalizing it
+
+A script that **throws** rejects the upload outright instead of storing it. **Reject, don't normalize, when the file must meet a hard limit** (duration, size, dimensions) rather than be cropped or clipped to fit. Incoming `transformation` is the alternative when normalizing is good enough: it modifies the file to meet the criteria instead of refusing it (see [Transformations on Upload](#transformations-on-upload)). Pick one per constraint; don't do both for the same limit.
 
 ```js
 // reject videos over 30 seconds instead of storing and clipping them
@@ -236,8 +260,6 @@ if (resource_info.duration > 30) {
 {"error": {"message": "Error: Video exceeds the 30-second limit"}}
 ```
 `throw new Error('<msg>')` stringifies as `"Error: <msg>"`; `throw '<msg>'` stringifies as the bare message with no prefix. An uncaught runtime error (a typo, a reference to an undefined variable) rejects the upload the same way, with that error's own name and message, for example `"ReferenceError: foo is not defined"` — don't rely on that for your own rejections, but expect it if the script has a bug.
-
-**`eval` must be signed or set in a preset.** Passed directly on an unsigned upload, the request is rejected outright: `"Eval parameter is not allowed when using unsigned upload."` This also means a client can't strip the check by omitting the parameter if it's enforced through a signed request your server builds, or through a preset the client can't edit.
 
 See [Evaluating and Modifying Upload Parameters](https://cloudinary.com/documentation/upload_parameters.md?install_source=skillspack&referrer=upload-skill#evaluating_and_modifying_upload_parameters) for the full `resource_info`/`upload_options` reference and the 4095-character limit workaround.
 
