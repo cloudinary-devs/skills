@@ -488,12 +488,11 @@ A `poll://<channel>` destination works anywhere an `https://` webhook URL does, 
 
 **The flow:**
 
-1. Mint a unique `batch_id`.
-2. Upload with `async: true`, `notification_url: "poll://*"`, and that `batch_id`.
-3. Poll for notifications by `batch_id`, with `wait_seconds=60`. Repeat on an empty response until your own deadline. The first notification takes about 20 seconds.
-4. Process each message. The same event can arrive more than once, so processing must be idempotent.
-5. Acknowledge each message's `receipt_handle` after processing, within `visibility_timeout` (30 seconds by default) or it's redelivered. Check the status returned for each handle; only `unavailable` is worth retrying.
-6. On HTTP 429, wait the `Retry-After` seconds. On 5xx other than 501, retry with backoff.
+1. Pick the destination per the rule above: mint a `batch_id` and use `notification_url: "poll://*"` for one upload or resource-level job, or pick a channel name and use `poll://<channel>` for anything else.
+2. Poll for notifications by that same `batch_id` or `channel`, with `wait_seconds=60`. Repeat on an empty response until your own deadline. A `poll://<channel>` destination can be polled before anything happens; a `poll://*` destination needs the `batch_id` first, so for an async call take the one returned in its immediate response if you didn't set your own.
+3. Process each message. The same event can arrive more than once, so processing must be idempotent.
+4. Acknowledge each message's `receipt_handle` after processing, within `visibility_timeout` (30 seconds by default) or it's redelivered. Check the status returned for each handle; only `unavailable` is worth retrying.
+5. On HTTP 429, wait the `Retry-After` seconds. On 5xx other than 501, retry with backoff.
 
 ```python
 import uuid
@@ -522,6 +521,8 @@ GET  https://api.cloudinary.com/v2/notifications/<cloud_name>/messages?batch_id=
 POST https://api.cloudinary.com/v2/notifications/<cloud_name>/messages/ack
      {"receipt_handles": ["<receipt_handle>", ...]}
 ```
+
+Shown above for `poll://*`/`batch_id`, the one-job case. For `poll://<channel>`, skip minting a `batch_id` and setting it on the upload; set `notification_url: "poll://<channel>"` (or a trigger's `uri`) instead, and poll with `channel=<channel>` in place of `batch_id=<batch_id>` everywhere above. Processing and acknowledgment are identical either way.
 
 ### Best practices
 
