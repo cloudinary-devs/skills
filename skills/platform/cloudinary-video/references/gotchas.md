@@ -59,7 +59,12 @@ with audio but no speech the result is empty. On a 5-second silent clip:
 "auto_video_details": { "status": "failed", "data": "Failed to process request" }
 ```
 
-Always poll for `complete` and check the output. Never assume.
+Always poll for `complete` and check the output. Never assume. To avoid
+polling the asset in a loop, pass `notification_url` on the upload: a webhook
+(`https://`) if you have a public endpoint, or a `poll://` destination if you
+don't (an agent, a script, or anything behind a firewall) — see the
+poll-notifications flow in the cloudinary-upload skill's Async Uploads
+section.
 
 ## HTTP 423 on first request, for async derivations
 

@@ -90,6 +90,7 @@ return
 | Upload with `auto_transcription` / `auto_chaptering` | yes | yes |
 | Upload with `auto_video_details` | **no parameter** (use an upload preset that sets it) | yes, via the REST upload endpoint or a preset (not the SDKs) |
 | Poll asset for async status | yes | yes |
+| Poll **notifications** (`poll://` destination, retrieve + acknowledge) | **no** — no MCP tool for the notifications endpoints | yes |
 | Asset update / tags / context | yes | yes |
 | Delivery URLs, warming derivations | yes (plain HTTP) | yes |
 | Add-on categorization / auto-tagging | yes | yes |

@@ -109,7 +109,11 @@ Google Translation add-on, which needs the cloud claimed first" has not.
 `auto_transcription`, `auto_chaptering` and title/description return
 `status: "pending"` and finish later, **or return `status: "failed"`**. Poll
 each until `complete`, or pass a `notification_url` to be told when processing
-finishes; never assume success.
+finishes; never assume success. `notification_url` can be a webhook
+(`https://`) or a `poll://` destination your client retrieves instead, which
+needs no public endpoint — use it for an agent, a script, or anywhere behind a
+firewall. See the poll-notifications flow in the cloudinary-upload skill's
+Async Uploads section.
 
 ```sh
 curl -sf -o /dev/null https://res.cloudinary.com/<cloud>/raw/upload/<public_id>.transcript
