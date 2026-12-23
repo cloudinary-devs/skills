@@ -208,10 +208,13 @@ lacks fails the whole upload, or the whole transcription.
 
 Transcripts, chapters, and generated titles return `pending` and finish later,
 or fail. Poll each until `complete`, or request `notification_url: "poll://*"`
-on the upload so Cloudinary buffers the notification instead: no public
-endpoint needed, which matters for an agent or a CI job with nowhere to
-receive a webhook. See the poll-notifications flow in the cloudinary-upload
-skill's Async Uploads section. They need an audio track with speech:
+with your own `batch_id` on the upload so Cloudinary buffers the notification
+instead: no public endpoint needed, which matters for an agent or a CI job
+with nowhere to receive a webhook. Set your own `batch_id` rather than relying
+on the one the upload response returns: that one only finds the upload
+notification, not the transcription or chaptering results that land under it
+later. See the poll-notifications flow in the cloudinary-upload skill's Async
+Uploads section. They need an audio track with speech:
 silent or music-only video gives empty results (a transcript may hold a short,
 low-confidence spurious phrase).
 

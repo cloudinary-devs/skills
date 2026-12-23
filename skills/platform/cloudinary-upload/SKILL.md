@@ -489,24 +489,28 @@ A `poll://<channel>` destination works anywhere an `https://` webhook URL does, 
 **The flow:**
 
 1. Pick the destination per the rule above: mint a `batch_id` and use `notification_url: "poll://*"` for one upload or resource-level job, or pick a channel name and use `poll://<channel>` for anything else.
-2. Poll for notifications by that same `batch_id` or `channel`, with `wait_seconds=60`. Repeat on an empty response until your own deadline. A `poll://<channel>` destination can be polled before anything happens; a `poll://*` destination needs the `batch_id` first, so for an async call take the one returned in its immediate response if you didn't set your own.
+2. Poll for notifications by that same `batch_id` or `channel`, with `wait_seconds=60`. Repeat on an empty response until your own deadline. Always set your own `batch_id` rather than relying on the one Cloudinary returns: that returned `batch_id` only finds the upload notification, not results that land under it later (transcription, chaptering), and a synchronous upload returns none at all.
 3. Process each message. The same event can arrive more than once, so processing must be idempotent.
 4. Acknowledge each message's `receipt_handle` after processing, within `visibility_timeout` (30 seconds by default) or it's redelivered. Check the status returned for each handle; only `unavailable` is worth retrying.
 5. On HTTP 429, wait the `Retry-After` seconds. On 5xx other than 501, retry with backoff.
 
 ```python
+import time
 import uuid
+
 batch_id = str(uuid.uuid4())
+deadline = time.monotonic() + 300  # this call's own deadline; the buffer holds for 24h
 
 cloudinary.uploader.upload(
     "video.mp4",
+    resource_type="video",
     notification_url="poll://*",
     batch_id=batch_id,
     **{"async": True},
 )
 
 # Needs cloudinary SDK >= 1.46.0; no wrapper in other SDKs today.
-while True:
+while time.monotonic() < deadline:
     result = cloudinary.api.notifications(batch_id=batch_id, wait_seconds=60)
     for message in result.get("messages", []):
         process(message["payload"])  # idempotent: the same message can arrive twice
@@ -527,7 +531,7 @@ Shown above for `poll://*`/`batch_id`, the one-job case. For `poll://<channel>`,
 ### Best practices
 
 - **`poll://*` + a fresh `batch_id` for one upload or resource-level job you're waiting on; a named `poll://<channel>` for a durable inbox**, or for any trigger on an event that isn't one of those (see above — `poll://*` doesn't work there). Don't share a channel with another application or another unrelated job of your own: claiming a message hides it from everything else reading that channel, and acknowledging deletes it for good.
-- **Dedupe by something in the payload** (`request_id`, or `asset_id` + `notification_type`), **not by `receipt_handle`.** A message redelivered after its `visibility_timeout` expires keeps the same payload but gets a **new** `receipt_handle`, so a receipt-handle dedupe key still lets the duplicate through. Delivery is at-least-once and unordered either way, so idempotent processing is required, not optional.
+- **Dedupe on `signed_payload`, not `receipt_handle` or `request_id`/`notification_type`.** A message redelivered after its `visibility_timeout` expires keeps the same payload but gets a **new** `receipt_handle`, so a receipt-handle dedupe key still lets the duplicate through. `request_id` or `asset_id` + `notification_type` isn't unique either: transcription and chaptering notifications for the same asset both arrive as `notification_type: "info"` with no `request_id`, so that key collapses the two into one and drops the second. `signed_payload` stays the same across a redelivery and is distinct per notification, so it's the one dedupe key that's both stable and unique. Delivery is at-least-once and unordered either way, so idempotent processing is required, not optional.
 - **Size `visibility_timeout` to how long your own processing actually takes**, not the 30-second default. Too short, and a handler that's still working gets its own message redelivered to another poller before it finishes.
 - **Long-polling fits this skill's usual caller** — a script, an agent, a scheduled job, anything that can check in periodically. Reach for the [WebSocket subscription](https://cloudinary.com/documentation/admin_api_notifications.md?install_source=skillspack&referrer=upload-skill#subscribe_to_notifications) only when something is waiting live for the result (a UI) and can hold a persistent connection open and reconnect — it closes after 15 minutes idle or 30 minutes regardless of activity.
 - **Don't run more poller loops against the same channel or `batch_id` than you need.** Each extra one just races the others for the same buffered messages under the same `visibility_timeout`; it doesn't add throughput the way parallel uploads do.

@@ -68,7 +68,7 @@ These need action from the account owner. Tell the user what to do; the agent ca
 | `f_auto` in `eager` or incoming `transformation` does nothing | No requesting browser at upload time | Use explicit formats (`f_webp`, `f_jpg`) in eager; keep `f_auto` on the delivery URL |
 | `overwrite: true` has no effect | Forced `false` for unsigned uploads | Switch to signed upload if overwrite is needed |
 | Format not converted as expected | File type is in `allowed_formats` — stored as-is | Remove file type from `allowed_formats` if conversion is needed |
-| Async upload result never arrives | `notification_url` not set, or a webhook endpoint that isn't actually reachable from the internet | Add `notification_url` to request or preset; if there's no public endpoint, use a `poll://` destination instead of `https://` and poll for it (see the upload skill's Async Uploads section) |
+| Async upload result never arrives | `notification_url` not set, or a webhook endpoint that isn't actually reachable from the internet | Add `notification_url` to request or preset; if there's no public endpoint, use a `poll://` destination instead of `https://` and poll for it (see [Poll delivery](../SKILL.md#poll-delivery-retrieve-the-result-instead-of-receiving-it-at-a-webhook) in this skill) |
 
 ## Debugging Workflow
 
