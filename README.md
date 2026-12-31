@@ -26,6 +26,7 @@ Skills are grouped by category below. The category is a folder in this repo only
 
 | Skill | Description |
 |---|---|
+| `cloudinary-image-picker` | End-to-end recipe for choosing the right images for a website from a Cloudinary product environment, and generating new ones when nothing fits. Use when building a website or page that needs images, filling empty or placeholder image slots, replacing or refreshing existing site images (for example, a seasonal hero banner), or when the user asks to find, pick, match, or generate images for their site from Cloudinary. |
 | `cloudinary-storefront` | End-to-end recipe for the product pages of a storefront or e-commerce site: product listing pages (PLPs) with fast, consistent thumbnails, and product detail pages (PDPs) with images, video, 360 spin sets and 3D models in the Cloudinary Product Gallery widget. Use when starting, planning or building a storefront, online shop or e-commerce site (even if the stack and media aren't decided yet), adding a gallery to a product page, building a product grid or category page, adding a 360 spin or 3D model viewer, moving from Product Gallery v1 to v2, or previewing the Product Gallery widget on an existing store page. |
 
 ## Install
