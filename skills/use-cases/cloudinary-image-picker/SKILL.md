@@ -178,7 +178,12 @@ Pick the first method that works for the product environment and the user's scop
 
 When the library is large but few assets have tags or captions, none of the rows fit well. Drop the assets that can't fill a slot (non-photographic assets, product spin frames, anything under the smallest slot's display size), then browse the rest as in method B. Run the caption search of method C first if some assets have captions, then confirm it by browsing, because a caption search misses assets whose captions use other words.
 
-To test for Visual Search, run one visual search call with a query that should match something in any library, such as `outdoor` or `person`, and set `threshold` to `0.8` (the tool has no result limit, so a broad query with a low threshold can return hundreds of thousands of characters). Treat it as unavailable if the call returns an error saying the feature isn't enabled, or if it returns no results: the feature may be off, or the images may not be indexed yet. If the call fails because the output is too large, or the tool saves it to a file, Visual Search is available: don't read the whole output, and don't switch methods. Raise the `threshold` (for example to `0.85`) and use more specific queries, such as the slot queries from step 3. Move on without mentioning it again. To size the scope, run a Search API call with the scope expression and read `total_count`.
+To test for Visual Search, run one visual search call with a broad query that should match something in any library, such as `outdoor` or `person`, and keep the full response out of your context. A visual search call returns every match up to 1000 in one response (hundreds of thousands of characters on a large library), with no scores and no paging, and `threshold` has no effect, unless the call accepts a `max_results` option. So:
+
+- **With API credentials:** call the API with `curl` as in [references/discovery-methods.md](references/discovery-methods.md) and print only the number of results, for example by piping the response to `jq '.resources | length'`. Add `max_results` if the API accepts it.
+- **With MCP only:** call the `visual-search-assets` tool only if its parameters include `max_results`, and set it to 10. If it doesn't, don't call it: it can return more than you can read. Use `curl` if you have API credentials, and otherwise treat Visual Search as unavailable.
+
+Treat it as unavailable if the call returns an error saying the feature isn't enabled, or if it returns no results: the feature may be off, or the images may not be indexed yet. Move on without mentioning it again. To size the scope, run a Search API call with the scope expression and read `total_count`.
 
 Then read [references/discovery-methods.md](references/discovery-methods.md) for the commands and filtering rules for the method you chose.
 
@@ -335,6 +340,7 @@ Give every asset as a clickable link to the image (its `secure_url` or delivery 
 - Putting a low-scoring image on the page instead of leaving the placeholder and asking the user
 - Changing the site's code before the user has seen the picks
 - Assuming Visual Search is available: test it, and fall back to another discovery method without fuss
+- Calling a visual search that has no `max_results` and reading the whole response, or relying on `threshold` to shrink it
 - Starting to generate without asking for write permission, then being blocked from saving after the quota is spent
 - Generating without a limit from the user, or without checking the remaining quota first
 - Running an auto-tagging or captioning pass on the user's assets without asking

@@ -4,24 +4,23 @@ Read this in step 4, after you've chosen a discovery method from the table in SK
 
 ## A. Visual Search
 
-Run a [visual search](https://cloudinary.com/documentation/admin_api.md?install_source=skillspack&referrer=image-picker-skill#visual_search_for_resources) for each query variant:
+Run a [visual search](https://cloudinary.com/documentation/admin_api.md?install_source=skillspack&referrer=image-picker-skill#visual_search_for_resources) for each query variant. A visual search returns every match up to 1000 in one response (hundreds of thousands of characters on a large library), ordered by relevance, with no scores and no paging. `threshold` has no effect. Never print or read the whole response: reduce it before it reaches you. Use the `/resources/visual_search` endpoint, not `/resources/search/visual`.
 
 ```bash
 curl -s -u "$CLOUDINARY_API_KEY:$CLOUDINARY_API_SECRET" \
   "https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/resources/visual_search" \
-  --data-urlencode "text=autumn leaves forest path, wide landscape" -G
+  --data-urlencode "text=autumn leaves forest path, wide landscape" -G \
+  | jq '[.resources[:30][] | {asset_id, public_id, asset_folder, tags, width, height, resource_type, access_mode}]'
 ```
 
-```javascript
-const res = await cloudinary.api.visual_search({ text: 'autumn leaves forest path, wide landscape' });
-```
+If the API reference or the tool's parameters list `max_results`, set it to 30 as well, so the response is small to begin with. In JavaScript, take only the first results of `res.resources` and don't log `res`.
 
-Results come back ordered by relevance. The visual search call has no result limit, only a `threshold` (the minimum similarity score, 0 to 1), so a broad query or a low threshold on a large library can return hundreds of thousands of characters, more than you can read. Start with `threshold` of `0.8`, raise it if the output is still too large, and never read the whole response. If the tool saves a large response to a file, pull out only the fields you need (`asset_id`, `public_id`, score) for the top 20 or so results with `jq` or a short script. Then:
+With the MCP `visual-search-assets` tool, call it only if its parameters include `max_results`. If they don't, the tool can return more than you can read: use `curl` as above if you have API credentials, and otherwise use another discovery method. The results are in order of relevance, so use the position as the rank, since they carry no score.
 
 - **Apply the user's scope yourself.** Visual search takes only `text`, `image_url`, or `image_asset_id`, so filter the results on `tags`, `asset_folder`, or other returned fields after the call. Keep only `resource_type: image` and `access_mode: public`.
 - **Look up each shortlisted candidate.** If the visual search results don't include a field you need (the scope fields, `width` and `height`, or `provenance`), fetch the asset by its `asset_id` before you accept it: a Search API or `search-assets` call with the expression `asset_id=<ASSET_ID>` and `"with_field": ["tags", "context", "provenance"]` returns everything, while `get-asset-details` doesn't return `provenance`.
 - **If the filter removes every candidate**, even after paging, fall back to method B or C within the user's scope.
-- **Page with `next_cursor`** if fewer than 5 candidates survive the filter, up to 3 pages per query.
+- **Page with `next_cursor`** only if the response includes one and fewer than 5 candidates survive the filter, up to 3 pages per query. Without one, you already have every match, so fall back instead.
 - **Search by example** once you've found one good match: pass its `asset_id` as `image_asset_id` to find visually similar images. This keeps a page consistent, for example, all product cards with the same background style.
 
 ## B. Browse the scope
